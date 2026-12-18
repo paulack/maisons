@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maisons - Lubumbashi, Likasi, Kolwezi</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+html,body,#map{height:100vh;width:100%;z-index:1;overflow:hidden}
+.top{position:absolute;top:10px;left:10px;right:10px;z-index:1000;display:flex;gap:8px;flex-direction:column}
+.search{background:#fff;padding:10px;border-radius:12px;box-shadow:0 2px 10px #0003;display:flex;gap:6px}
+.search input{flex:1;border:none;outline:none;font-size:16px;padding:5px}
+.search button{background:#007bff;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:bold}
+.villes{display:flex;gap:6px;overflow-x:auto}
+.villes button{background:#fff;border:1px solid #ddd;padding:8px 14px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.villes button.active{background:#000;color:#fff;border-color:#000}
+.filtres{display:flex;gap:6px;overflow-x:auto}
+.filtres button{padding:7px 12px;border-radius:20px;border:2px solid transparent;font-weight:bold;cursor:pointer;white-space:nowrap}
+.filtres button.active{border-color:#000}
+.tout{background:#e2e3e5}.vert{background:#d4edda}.rouge{background:#f8d7da}.jaune{background:#fff3cd}
+.hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:1000;background:rgba(0,0,0,0.75);color:#fff;padding:7px 14px;border-radius:20px;font-size:13px;pointer-events:none;white-space:nowrap}
+.ajout{position:absolute;bottom:20px;right:15px;z-index:1000;background:#28a745;color:#fff;border:none;padding:14px 18px;border-radius:50px;font-size:16px;font-weight:bold;box-shadow:0 4px 12px #0004;cursor:pointer}
+.modal{position:fixed;inset:0;background:#0008;z-index:2000;display:none;align-items:flex-end}
+.modal.open{display:flex}
+.box{background:#fff;width:100%;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px}
+.box img{width:100%;height:200px;object-fit:cover;border-radius:12px;background:#f0f0f0}
+.galerie{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.galerie img{height:120px}
+.badge{padding:5px 10px;border-radius:20px;display:inline-block;font-weight:bold;margin:6px 0}
+.badge.libre{background:#28a745;color:#fff}.badge.occupe{background:#dc3545;color:#fff}.badge.liberation{background:#ffc107;color:#000}
+input,textarea,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
+.btn{width:100%;padding:12px;background:#007bff;color:#fff;border:none;border-radius:10px;margin-top:10px;font-weight:bold;cursor:pointer}
+.btn-reset{background:#6c757d;margin-top:6px}
+.comment{border-bottom:1px solid #eee;padding:8px 0}
+.close{float:right;font-size:28px;line-height:20px;border:none;background:none;cursor:pointer}
+@media (max-width:600px){.hint{bottom:78px;font-size:12px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="top">
+  <div class="search">
+    <input id="recherche" placeholder="🔍 Rechercher maison, quartier, ville..." onkeydown="if(event.key==='Enter') rechercher()">
+    <button onclick="rechercher()">Chercher</button>
+  </div>
+  <div class="villes">
+    <button onclick="allerVille(-11.6609,27.4794,13,this)" class="active">Lubumbashi</button>
+    <button onclick="allerVille(-10.9833,26.7333,13,this)">Likasi</button>
+    <button onclick="allerVille(-10.7167,25.4667,13,this)">Kolwezi</button>
+  </div>
+  <div class="filtres">
+    <button class="tout active" onclick="filtrer('tout',this)">Toutes</button>
+    <button class="vert" onclick="filtrer('libre',this)">🟢 Libre</button>
+    <button class="rouge" onclick="filtrer('occupe',this)">🔴 Occupé</button>
+    <button class="jaune" onclick="filtrer('liberation',this)">🟡 Libération</button>
+  </div>
+</div>
+
+<div class="hint">📍 Clique sur la carte pour ajouter une maison</div>
+<button class="ajout" onclick="ouvrirAjout()">+ Ajouter Maison</button>
+
+<!-- FICHE MAISON -->
+<div id="modalMaison" class="modal" onclick="if(event.target===this) fermer()">
+  <div class="box">
+    <button class="close" onclick="fermer()">×</button>
+    <h2 id="mTitre"></h2>
+    <div id="mBadge"></div>
+    <p id="mVille"></p>
+    <p id="mPrix"></p>
+    <p id="mDesc"></p>
+    <div id="mPhotos" class="galerie"></div>
+    <h3>💬 Commentaires</h3>
+    <div id="mCommentaires"></div>
+    <input id="nomCom" placeholder="Ton nom">
+    <textarea id="txtCom" placeholder="Écris un commentaire..."></textarea>
+    <button class="btn" onclick="ajouterCommentaire()">Publier commentaire</button>
+  </div>
+</div>
+
+<!-- AJOUT MAISON -->
+<div id="modalAjout" class="modal" onclick="if(event.target===this) fermer()">
+  <div class="box">
+    <button class="close" onclick="fermer()">×</button>
+    <h2>Ajouter une maison</h2>
+    <input id="aTitre" placeholder="Titre ex: Villa Bel Air">
+    <select id="aVille">
+      <option>Lubumbashi</option>
+      <option>Likasi</option>
+      <option>Kolwezi</option>
+    </select>
+    <input id="aQuartier" placeholder="Quartier ex: Bel Air, Kenya, Joli Site">
+    <select id="aStatut">
+      <option value="libre">🟢 Libre</option>
+      <option value="occupe">🔴 Occupé</option>
+      <option value="liberation">🟡 En libération</option>
+    </select>
+    <input id="aPrix" placeholder="Prix ex: 250$ / mois">
+    <input id="aLat" type="number" step="any" placeholder="Latitude ex: -11.6609">
+    <input id="aLng" type="number" step="any" placeholder="Longitude ex: 27.4794">
+    <textarea id="aDesc" placeholder="Description..."></textarea>
+    <input id="aPhoto" placeholder="Lien photo 1 (ou laisse vide)">
+    <small>Astuce : clique directement sur la carte pour remplir automatiquement la latitude et la longitude.</small>
+    <button class="btn" style="background:#28a745" onclick="sauvegarderMaison()">Enregistrer</button>
+    <button class="btn btn-reset" onclick="reinitialiserDonnees()">Réinitialiser les maisons par défaut</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const PHOTO_DEFAUT = "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=500";
+
+const maisonsDefaut = [
+  {id:1,titre:"Villa Bel Air",ville:"Lubumbashi",quartier:"Bel Air",lat:-11.658,lng:27.48,statut:"libre",prix:"350$ / mois",desc:"3 chambres, salon, garage.",photos:[PHOTO_DEFAUT,"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=500"],commentaires:[{nom:"Jean",msg:"Très belle maison, quartier calme"}]},
+  {id:2,titre:"Maison Kenya",ville:"Lubumbashi",quartier:"Kenya",lat:-11.673,lng:27.49,statut:"occupe",prix:"200$ / mois",desc:"2 chambres, occupée actuellement.",photos:["https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=500"],commentaires:[]},
+  {id:3,titre:"Maison Joli Site",ville:"Lubumbashi",quartier:"Joli Site",lat:-11.645,lng:27.46,statut:"liberation",prix:"280$ / mois",desc:"Sera libre le mois prochain.",photos:["https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=500"],commentaires:[{nom:"Sarah",msg:"Quand est-ce que c'est libre ?"}]},
+  {id:4,titre:"Villa Centre Likasi",ville:"Likasi",quartier:"Centre",lat:-10.983,lng:26.733,statut:"libre",prix:"180$ / mois",desc:"Près du marché.",photos:["https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=500"],commentaires:[]},
+  {id:5,titre:"Maison Panda",ville:"Likasi",quartier:"Panda",lat:-10.975,lng:26.74,statut:"occupe",prix:"150$ / mois",desc:"Occupée par une famille.",photos:["https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=500"],commentaires:[]},
+  {id:6,titre:"Maison Kikula",ville:"Likasi",quartier:"Kikula",lat:-10.99,lng:26.72,statut:"liberation",prix:"120$ / mois",desc:"En cours de libération.",photos:["https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=500"],commentaires:[]},
+  {id:7,titre:"Villa Kolwezi Centre",ville:"Kolwezi",quartier:"Centre",lat:-10.716,lng:25.466,statut:"libre",prix:"300$ / mois",desc:"Moderne, 4 chambres.",photos:["https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=500"],commentaires:[]},
+  {id:8,titre:"Maison Manika",ville:"Kolwezi",quartier:"Manika",lat:-10.725,lng:25.47,statut:"occupe",prix:"220$ / mois",desc:"Occupée.",photos:["https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=500"],commentaires:[]},
+  {id:9,titre:"Maison Joli Site Kolwezi",ville:"Kolwezi",quartier:"Joli Site",lat:-10.71,lng:25.46,statut:"liberation",prix:"190$ / mois",desc:"Libération dans 2 semaines.",photos:["https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=500"],commentaires:[]}
+];
+
+let memoireMaisons = null;
+
+function chargerMaisons() {
+  try {
+    const raw = localStorage.getItem("maisons");
+    return raw ? JSON.parse(raw) : structuredClone(maisonsDefaut);
+  } catch (e) {
+    if (!memoireMaisons) memoireMaisons = JSON.parse(JSON.stringify(maisonsDefaut));
+    return memoireMaisons;
+  }
+}
+
+function sauvegarderStockage(data) {
+  memoireMaisons = data;
+  try {
+    localStorage.setItem("maisons", JSON.stringify(data));
+  } catch (e) {
+    // Ignoré si le stockage est bloqué par l'iframe
+  }
+}
+
+let maisons = chargerMaisons();
+const map = L.map("map", { zoomControl: false }).setView([-11.6609, 27.4794], 13);
+L.control.zoom({ position: "bottomleft" }).addTo(map);
+
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 19,
+  attribution: "© Esri"
+}).addTo(map);
+
+let markers = [];
+let tempMarker = null;
+let maisonOuverte = null;
+let filtreActuel = "tout";
+
+// Clic direct sur la carte : remplit automatiquement Lat/Lng et ouvre le formulaire
+map.on("click", function(e) {
+  const lat = Number(e.latlng.lat.toFixed(6));
+  const lng = Number(e.latlng.lng.toFixed(6));
+
+  document.getElementById("aLat").value = lat;
+  document.getElementById("aLng").value = lng;
+
+  if (tempMarker) {
+    map.removeLayer(tempMarker);
+  }
+  tempMarker = L.marker([lat, lng], {
+    icon: L.divIcon({
+      className: "",
+      html: `<div style="width:24px;height:24px;background:#007bff;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px #0008"></div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
+    })
+  }).addTo(map);
+
+  ouvrirAjout();
+});
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.innerText = text || "";
+  return div.innerHTML;
+}
+
+function icone(statut) {
+  const c = statut === "libre" ? "#28a745" : statut === "occupe" ? "#dc3545" : "#ffc107";
+  return L.divIcon({
+    className: "",
+    html: `<div style="width:26px;height:26px;background:${c};border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px #0008"></div>`,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13]
+  });
+}
+
+function afficher() {
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  maisons
+    .filter(m => filtreActuel === "tout" || m.statut === filtreActuel)
+    .forEach(m => {
+      const mk = L.marker([m.lat, m.lng], { icon: icone(m.statut) }).addTo(map);
+      mk.on("click", (ev) => {
+        L.DomEvent.stopPropagation(ev);
+        ouvrirMaison(m.id);
+      });
+      markers.push(mk);
+    });
+}
+
+function ouvrirMaison(id) {
+  const m = maisons.find(x => x.id === id);
+  if (!m) return;
+  maisonOuverte = m;
+  document.getElementById("mTitre").innerText = m.titre;
+  document.getElementById("mBadge").innerHTML = `<span class="badge ${m.statut}">${m.statut === "libre" ? "🟢 LIBRE" : m.statut === "occupe" ? "🔴 OCCUPÉ" : "🟡 EN LIBÉRATION"}</span>`;
+  document.getElementById("mVille").innerText = `${m.ville} - ${m.quartier}`;
+  document.getElementById("mPrix").innerText = `💰 ${m.prix}`;
+  document.getElementById("mDesc").innerText = m.desc;
+  document.getElementById("mPhotos").innerHTML = (m.photos && m.photos.length)
+    ? m.photos.slice(0, 5).map(p => `<img src="${escapeHtml(p)}" alt="Photo maison" onerror="this.onerror=null;this.src='${PHOTO_DEFAUT}'">`).join("")
+    : "Pas de photo";
+  document.getElementById("mCommentaires").innerHTML = (m.commentaires && m.commentaires.length)
+    ? m.commentaires.map(c => `<div class="comment"><b>${escapeHtml(c.nom)}</b><br>${escapeHtml(c.msg)}</div>`).join("")
+    : "Aucun commentaire";
+  document.getElementById("modalMaison").classList.add("open");
+}
+
+function ajouterCommentaire() {
+  if (!maisonOuverte) return;
+  const nom = document.getElementById("nomCom").value.trim() || "Anonyme";
+  const msg = document.getElementById("txtCom").value.trim();
+  if (!msg) return alert("Écris un commentaire");
+  maisonOuverte.commentaires.push({ nom, msg });
+  sauvegarderStockage(maisons);
+  document.getElementById("txtCom").value = "";
+  ouvrirMaison(maisonOuverte.id);
+}
+
+function rechercher() {
+  const q = document.getElementById("recherche").value.trim().toLowerCase();
+  if (!q) return;
+  const trouve = maisons.find(m => (m.titre + " " + m.quartier + " " + m.ville).toLowerCase().includes(q));
+  if (trouve) {
+    map.setView([trouve.lat, trouve.lng], 16);
+    ouvrirMaison(trouve.id);
+  } else {
+    alert("Maison non trouvée");
+  }
+}
+
+function filtrer(f, btn) {
+  filtreActuel = f;
+  document.querySelectorAll(".filtres button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  afficher();
+}
+
+function allerVille(lat, lng, z, btn) {
+  map.setView([lat, lng], z);
+  document.querySelectorAll(".villes button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+function fermer() {
+  document.querySelectorAll(".modal").forEach(m => m.classList.remove("open"));
+  if (tempMarker) {
+    map.removeLayer(tempMarker);
+    tempMarker = null;
+  }
+}
+
+function ouvrirAjout() {
+  document.getElementById("modalAjout").classList.add("open");
+}
+
+function sauvegarderMaison() {
+  const titre = document.getElementById("aTitre").value.trim();
+  const lat = parseFloat(document.getElementById("aLat").value);
+  const lng = parseFloat(document.getElementById("aLng").value);
+  const photo = document.getElementById("aPhoto").value.trim();
+
+  if (!titre || Number.isNaN(lat) || Number.isNaN(lng)) {
+    return alert("Remplis le titre, la latitude et la longitude valides.");
+  }
+
+  const m = {
+    id: Date.now(),
+    titre,
+    ville: document.getElementById("aVille").value,
+    quartier: document.getElementById("aQuartier").value.trim() || "Non précisé",
+    statut: document.getElementById("aStatut").value,
+    prix: document.getElementById("aPrix").value.trim() || "Prix sur demande",
+    lat,
+    lng,
+    desc: document.getElementById("aDesc").value.trim(),
+    photos: [photo || PHOTO_DEFAUT],
+    commentaires: []
+  };
+
+  maisons.push(m);
+  sauvegarderStockage(maisons);
+  afficher();
+  map.setView([m.lat, m.lng], 15);
+  fermer();
+
+  ["aTitre", "aQuartier", "aPrix", "aLat", "aLng", "aDesc", "aPhoto"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  alert("Maison ajoutée !");
+}
+
+function reinitialiserDonnees() {
+  maisons = JSON.parse(JSON.stringify(maisonsDefaut));
+  sauvegarderStockage(maisons);
+  afficher();
+  fermer();
+  alert("Données réinitialisées.");
+}
+
+afficher();
+</script>
+</body>
+</html>
