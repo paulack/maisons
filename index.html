@@ -42,7 +42,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#cfd8dc}
 /* Modales */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:3000;display:none;align-items:flex-end}
 .modal.open{display:flex}
-.box{background:#fff;width:100%;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;color:#111}
+.box{background:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;color:#111}
 .box img{width:100%;height:200px;object-fit:cover;border-radius:14px;background:#eee}
 .galerie{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .galerie img{height:115px}
@@ -52,6 +52,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#cfd8dc}
 .code{background:#f0f0f0;padding:6px 10px;border-radius:8px;display:inline-block;font-weight:bold;letter-spacing:1px;margin:6px 0}
 .wa{display:block;text-align:center;background:#25D366;color:#fff;padding:13px;border-radius:12px;font-weight:bold;text-decoration:none;margin-top:12px;font-size:15px}
 .wa2{background:#111}
+.btn-vert-rapide{width:100%;padding:12px;background:#198754;color:#fff;border:none;border-radius:12px;margin-top:8px;font-weight:bold;cursor:pointer;font-size:14px}
 input,textarea,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-size:15px;background:#fff;color:#111}
 .btn{width:100%;padding:13px;background:#111;color:#fff;border:none;border-radius:12px;margin-top:10px;font-weight:bold;cursor:pointer}
 .btn-gps{background:#007bff}.btn-reset{background:#777;margin-top:6px}
@@ -64,15 +65,19 @@ input,textarea,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd
 .coordBox{background:#e8f5e9;padding:10px;border-radius:10px;font-size:13px;margin:6px 0;display:none}
 label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 
-/* Bonhomme Housi qui parle */
-#housi{position:fixed;bottom:112px;left:8px;z-index:1200;display:flex;gap:8px;align-items:flex-end;max-width:92%}
+/* Bonhomme Housi qui parle (au-dessus des modales si besoin) */
+#housi{position:fixed;bottom:112px;left:8px;z-index:3500;display:flex;gap:8px;align-items:flex-end;max-width:94%}
 #housi.hidden{display:none!important}
 #housiPerso{width:70px;height:84px;min-width:70px;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));transform-origin:bottom center}
 #housiPerso.parle{animation:housiBounce .32s ease-in-out infinite alternate}
 #housiPerso.idle{animation:housiBreathe 2.8s ease-in-out infinite}
 @keyframes housiBounce{0%{transform:translateY(0) rotate(-1.5deg)}100%{transform:translateY(-4px) rotate(1.5deg)}}
 @keyframes housiBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-#housiBulle{background:#fff;border:2px solid #0A1A4A;border-radius:16px 16px 16px 4px;padding:8px 26px 8px 11px;font-size:12.5px;font-weight:bold;color:#0A1A4A;box-shadow:0 4px 12px rgba(0,0,0,.22);max-width:210px;line-height:1.35;min-height:38px;margin-bottom:14px;position:relative}
+#housiBulle{background:#fff;border:2.5px solid #0A1A4A;border-radius:16px 16px 16px 4px;padding:8px 26px 8px 11px;font-size:12.5px;font-weight:bold;color:#0A1A4A;box-shadow:0 5px 14px rgba(0,0,0,.28);max-width:225px;line-height:1.35;min-height:38px;margin-bottom:14px;position:relative}
+#housiBulle.alerte-rouge{border-color:#dc3545;color:#842029;background:#fff5f5}
+#housiBulle.alerte-vert{border-color:#198754;color:#0f5132;background:#f2fbf6}
+#housiBulle.alerte-jaune{border-color:#d39e00;color:#664d03;background:#fffdf2}
+#housiBulle.alerte-bleu{border-color:#0d6efd;color:#084298;background:#f3f8ff}
 #housiClose{position:absolute;top:4px;right:6px;border:none;background:none;font-size:14px;font-weight:bold;color:#666;cursor:pointer;line-height:1}
 </style>
 </head>
@@ -91,9 +96,9 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
     <button type="button" onclick="rechercher()">Chercher</button>
   </div>
   <div class="villes">
-    <button type="button" class="active" onclick="allerVille(-11.6609,27.4794,13,this)">Lubumbashi</button>
-    <button type="button" onclick="allerVille(-10.9833,26.7333,13,this)">Likasi</button>
-    <button type="button" onclick="allerVille(-10.7167,25.4667,13,this)">Kolwezi</button>
+    <button type="button" class="active" onclick="allerVille(-11.6609,27.4794,13,this,'Lubumbashi')">Lubumbashi</button>
+    <button type="button" onclick="allerVille(-10.9833,26.7333,13,this,'Likasi')">Likasi</button>
+    <button type="button" onclick="allerVille(-10.7167,25.4667,13,this,'Kolwezi')">Kolwezi</button>
   </div>
   <div class="filtres">
     <button type="button" class="tout active" onclick="filtrer('tout',this)">Toutes</button>
@@ -122,6 +127,10 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
     <circle cx="80" cy="52" r="7" fill="#FFD9A0" stroke="#111" stroke-width="2.5"/>
     <circle cx="50" cy="48" r="30" fill="#FFD9A0" stroke="#111" stroke-width="2.8"/>
     <path d="M21,42 C21,20 34,14 50,14 C66,14 79,20 79,42 C72,30 60,26 50,26 C40,26 28,30 21,42 Z" fill="#1C1C1C" stroke="#111" stroke-width="2"/>
+    <g id="housiSourcils">
+      <path id="sourcilG" d="M32,37 Q39,33 44,37" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>
+      <path id="sourcilD" d="M56,37 Q61,33 68,37" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
     <g id="housiYeux">
       <ellipse id="oeilG" cx="38" cy="46" rx="5" ry="5.5" fill="#fff" stroke="#111" stroke-width="1.8"/>
       <circle cx="39" cy="46.5" r="2.7" fill="#111"/>
@@ -143,7 +152,30 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 </div>
 
 <!-- Modales -->
-<div id="modalMaison" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button type="button" class="close" onclick="fermer()">×</button><h2 id="mTitre"></h2><div id="mBadge"></div><div><span class="code" id="mCode"></span></div><p id="mVille" style="font-weight:bold;margin:4px 0"></p><p id="mPrix" style="font-size:18px;font-weight:bold"></p><div id="mDetails" class="details"></div><p id="mDesc"></p><div id="mAgent" class="agentBox"></div><div style="font-weight:bold;margin-top:10px">📸 Photos (5 max)</div><div id="mPhotos" class="galerie"></div><div class="protect">🔒 Position exacte cachée. Contact unique : 084 27 28 132. Ne payez jamais à un autre numéro.</div><a id="mWhats" class="wa" target="_blank" rel="noopener">💬 Je veux visiter / réserver sur WhatsApp</a><a class="wa wa2" href="https://wa.me/243842728132?text=Bonjour%20My%20Houseli" target="_blank" rel="noopener">📞 Appeler : 084 27 28 132</a><h3 style="margin-top:16px">Commentaires</h3><div id="mCommentaires"></div><input id="nomCom" placeholder="Ton nom"><textarea id="txtCom" placeholder="Ecris un commentaire..."></textarea><button type="button" class="btn" onclick="ajouterCommentaire()">Publier commentaire</button></div></div>
+<div id="modalMaison" class="modal" onclick="if(event.target===this) fermer()">
+  <div class="box">
+    <button type="button" class="close" onclick="fermer()">×</button>
+    <h2 id="mTitre"></h2>
+    <div id="mBadge"></div>
+    <div><span class="code" id="mCode"></span></div>
+    <p id="mVille" style="font-weight:bold;margin:4px 0"></p>
+    <p id="mPrix" style="font-size:18px;font-weight:bold"></p>
+    <button type="button" id="btnVoirLibres" class="btn-vert-rapide" style="display:none" onclick="voirMaisonsVertes()">🟢 Voir les maisons libres (en vert)</button>
+    <div id="mDetails" class="details"></div>
+    <p id="mDesc"></p>
+    <div id="mAgent" class="agentBox"></div>
+    <div style="font-weight:bold;margin-top:10px">📸 Photos (5 max)</div>
+    <div id="mPhotos" class="galerie"></div>
+    <div class="protect">🔒 Position exacte cachée. Contact unique : 084 27 28 132. Ne payez jamais à un autre numéro.</div>
+    <a id="mWhats" class="wa" target="_blank" rel="noopener">💬 Je veux visiter / réserver sur WhatsApp</a>
+    <a class="wa wa2" href="https://wa.me/243842728132?text=Bonjour%20My%20Houseli" target="_blank" rel="noopener">📞 Appeler : 084 27 28 132</a>
+    <h3 style="margin-top:16px">Commentaires</h3>
+    <div id="mCommentaires"></div>
+    <input id="nomCom" placeholder="Ton nom">
+    <textarea id="txtCom" placeholder="Ecris un commentaire..."></textarea>
+    <button type="button" class="btn" onclick="ajouterCommentaire()">Publier commentaire</button>
+  </div>
+</div>
 
 <div id="modalProposer" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button type="button" class="close" onclick="fermer()">×</button><h2>Proposer maison / hôtel</h2><input id="pNom" placeholder="Ton nom ex: Jean"><select id="pType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select><input id="pTitre" placeholder="Titre ex: Villa Bel Air"><select id="pVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select><input id="pQuartier" placeholder="Quartier ex: Bel Air"><select id="pStatut"><option value="libre">✅ Libre / Disponible</option><option value="occupe">🔴 Occupe / Complet</option><option value="liberation">🟡 En liberation</option></select><input id="pPrix" placeholder="Prix ex: 250$ / mois ou 20$ / nuit"><input id="pPieces" placeholder="Nombre de pièces ex: 5"><input id="pChambres" placeholder="Nombre de chambres ex: 3"><select id="pElec"><option value="Oui">💡 Electricité : Oui</option><option value="Non">💡 Electricité : Non</option></select><select id="pEau"><option value="Oui">💧 Eau : Oui</option><option value="Non">💧 Eau : Non</option></select><select id="pRobinet"><option value="Oui">🚰 Robinet : Oui</option><option value="Non">🚰 Robinet : Non</option></select><select id="pToilette"><option value="Dedans">🚽 Toilette : Dedans</option><option value="Dehors">🚽 Toilette : Dehors</option></select><input id="pAgent" placeholder="Nom du commissionnaire / gérant"><textarea id="pDesc" placeholder="Description..."></textarea><button type="button" class="btn" style="background:#25D366" onclick="envoyerProposition()">📩 Envoyer à l'admin</button></div></div>
 
@@ -203,13 +235,13 @@ function changerFond(type){
     coucheSat.addTo(map);
     document.getElementById("btnSat").classList.add("active");
     document.getElementById("btnCarte").classList.remove("active");
-    housiParle("Mode satellite activé !","cool");
+    housiParle("Mode VIP satellite ! On voit même les toitures !","cool","bleu");
   }else{
     coucheActuelle=coucheCarte;
     coucheCarte.addTo(map);
     document.getElementById("btnCarte").classList.add("active");
     document.getElementById("btnSat").classList.remove("active");
-    housiParle("Retour sur la carte !","normal");
+    housiParle("Retour sur la carte classique, net et clair !","normal","");
   }
   map.invalidateSize();
 }
@@ -221,15 +253,40 @@ function positionFloue(m){
 
 var markers=[],tempMarker=null,maisonOuverte=null,filtreActuel="tout",monMarker=null,cercles=[];
 
-/* Animation bouche & yeux de Housi */
+/* ===== PERSONNALITÉS & ANIMATION DE HOUSI ===== */
 var housiTimer=null;
 var boucheShapes={
   sourire:"M40,61 Q50,69 60,61",
   ouvertPetit:"M43,62 Q50,68 57,62 Q50,60 43,62 Z",
   ouvertGrand:"M41,60 Q50,74 59,60 Q50,61 41,60 Z",
   o:"M45,63 A5,4.5 0 1,0 55,63 A5,4.5 0 1,0 45,63 Z",
-  plat:"M42,63 L58,63"
+  plat:"M42,63 L58,63",
+  triste:"M41,66 Q50,59 59,66"
 };
+var REPLIQUES={
+  tout:[
+    "Tout est sur la table ! Vert = libre, jaune = bientôt, bleu = hôtel.",
+    "On ouvre le catalogue complet ! Choisis ton style."
+  ],
+  maison:[
+    "Super ! Focus sur les maisons, je te garde les meilleures.",
+    "Mode maison activé ! Regarde bien les pastilles vertes."
+  ],
+  hotel:[
+    "Classe ! Les hôtels bleus sont prêts pour ta nuit.",
+    "Besoin d'un lit direct ? Les hôtels bleus t'attendent !"
+  ],
+  libre:[
+    "Super ! En vert, c'est libre et prêt à visiter sans attendre !",
+    "Top choix ! Vert = disponible maintenant, fonce !"
+  ],
+  liberation:[
+    "Bien vu ! En jaune, ça se libère bientôt, anticipe !",
+    "Malin ! Les maisons jaunes vont bientôt ouvrir leurs portes."
+  ]
+};
+function pickReplique(liste){return liste[Math.floor(Math.random()*liste.length)];}
+
 function setBouche(etat,rempli){
   var b=document.getElementById("boucheForme");
   if(!b)return;
@@ -240,14 +297,29 @@ function setBouche(etat,rempli){
 function setHumeur(humeur){
   var lun=document.getElementById("housiLunettes");
   var yeux=document.getElementById("housiYeux");
-  if(!lun||!yeux)return;
+  var sg=document.getElementById("sourcilG");
+  var sd=document.getElementById("sourcilD");
+  if(!lun||!yeux||!sg||!sd)return;
   lun.style.display=humeur==="cool"?"block":"none";
   yeux.style.display=humeur==="cool"?"none":"block";
+  if(humeur==="desole"){
+    sg.setAttribute("d","M32,39 Q39,35 44,34");
+    sd.setAttribute("d","M56,34 Q61,35 68,39");
+  }else if(humeur==="malin"){
+    sg.setAttribute("d","M32,35 Q39,33 44,37");
+    sd.setAttribute("d","M56,37 Q61,31 68,34");
+  }else{
+    sg.setAttribute("d","M32,37 Q39,33 44,37");
+    sd.setAttribute("d","M56,37 Q61,33 68,37");
+  }
 }
-function housiParle(texte,humeur){
+function housiParle(texte,humeur,couleurBulle){
   var span=document.getElementById("housiTexte");
+  var bulle=document.getElementById("housiBulle");
   var perso=document.getElementById("housiPerso");
-  if(!span||!perso)return;
+  if(!span||!perso||!bulle)return;
+  bulle.classList.remove("alerte-rouge","alerte-vert","alerte-jaune","alerte-bleu");
+  if(couleurBulle)bulle.classList.add("alerte-"+couleurBulle);
   document.getElementById("housi").classList.remove("hidden");
   setHumeur(humeur||"normal");
   span.textContent="";
@@ -258,10 +330,12 @@ function housiParle(texte,humeur){
   housiTimer=setInterval(function(){
     var ch=texte.charAt(i).toLowerCase();
     span.textContent=texte.slice(0,i+1);
-    if("aàâeéèêiîoôuùû".indexOf(ch)!==-1){
+    if(humeur==="desole" && i>=texte.length-1){
+      setBouche("triste",false);
+    }else if("aàâeéèêiîoôuùû".indexOf(ch)!==-1){
       setBouche("oôuùû".indexOf(ch)!==-1?"o":"ouvertGrand",true);
     }else if(" .,!?-".indexOf(ch)!==-1){
-      setBouche("sourire",false);
+      setBouche(humeur==="desole"?"triste":"sourire",false);
     }else{
       setBouche(i%2===0?"ouvertPetit":"plat",i%2===0);
     }
@@ -270,16 +344,16 @@ function housiParle(texte,humeur){
       clearInterval(housiTimer);
       perso.classList.remove("parle");
       perso.classList.add("idle");
-      setBouche("sourire",false);
+      setBouche(humeur==="desole"?"triste":"sourire",false);
     }
-  },36);
+  },34);
 }
 function cacherHousi(){
   clearInterval(housiTimer);
   document.getElementById("housi").classList.add("hidden");
 }
-function housiCoucou(){housiParle("Vert = maison, Bleu = hôtel !","normal");}
-setTimeout(function(){housiParle("Salut ! Moi c'est Housi !","normal");},600);
+function housiCoucou(){housiParle("Coucou ! Clique sur un bouton vert, jaune ou bleu pour voir mes humeurs !","normal","");}
+setTimeout(function(){housiParle("Salut ! Moi c'est Housi ! Prêt à trouver ton toit ?","normal","");},600);
 
 map.on("click",function(e){
   if(!document.getElementById("modalAdmin").classList.contains("open"))return;
@@ -319,7 +393,6 @@ function ouvrirMaison(id){
   var m=maisons.find(function(x){return x.id===id;});
   if(!m)return;
   maisonOuverte=m;
-  cacherHousi();
   document.getElementById("mTitre").textContent=(m.type==="hotel"?"🏨 ":"🏠 ")+m.titre;
   document.getElementById("mBadge").innerHTML=m.type==="hotel"?"<span class='badge hotel'>💙 HÔTEL - DISPONIBLE</span>":"<span class='badge "+m.statut+"'>"+(m.statut==="libre"?"✅ LIBRE":m.statut==="occupe"?"🔴 OCCUPE":"🟡 EN LIBERATION")+"</span>";
   document.getElementById("mCode").textContent="CODE : "+(m.code||"");
@@ -328,6 +401,22 @@ function ouvrirMaison(id){
   document.getElementById("mDetails").innerHTML="<div>🏠 <b>Type :</b> "+(m.type==="hotel"?"Hôtel":"Maison")+"</div><div>🛏️ <b>Chambres :</b> "+(m.chambres||"-")+"</div><div>🏠 <b>Pièces :</b> "+(m.pieces||"-")+"</div><div>💡 <b>Electricité :</b> "+(m.elec||"-")+"</div><div>💧 <b>Eau :</b> "+(m.eau||"-")+"</div><div>🚰 <b>Robinet :</b> "+(m.robinet||"-")+"</div><div>🚽 <b>Toilette :</b> "+(m.toilette||"-")+"</div><div>💰 <b>Prix :</b> "+m.prix+"</div>";
   document.getElementById("mDesc").textContent=m.desc;
   document.getElementById("mAgent").innerHTML=m.agent?("👤 <b>Agent :</b> "+m.agent):"👤 Equipe My Houseli";
+
+  var btnLibres=document.getElementById("btnVoirLibres");
+  if(m.type==="maison" && m.statut==="occupe"){
+    btnLibres.style.display="block";
+    housiParle("Désolé, cette maison est occupée ! Mais je peux toujours te proposer celles qui sont en vert.","desole","rouge");
+  }else if(m.type==="maison" && m.statut==="libre"){
+    btnLibres.style.display="none";
+    housiParle("Super ! Celle-ci est verte et libre, tu peux demander la visite !","normal","vert");
+  }else if(m.type==="maison" && m.statut==="liberation"){
+    btnLibres.style.display="none";
+    housiParle("En jaune, elle est en libération : garde un œil dessus !","malin","jaune");
+  }else{
+    btnLibres.style.display="none";
+    housiParle("Hôtel bleu prêt pour une réservation rapide !","cool","bleu");
+  }
+
   var ph="";
   if(m.photos&&m.photos.length){
     for(var j=0;j<Math.min(5,m.photos.length);j++)ph+="<img src='"+m.photos[j]+"' onerror=\"this.src='"+(m.type==="hotel"?PHOTO_HOTEL:PHOTO_MAISON)+"'\">";
@@ -342,6 +431,12 @@ function ouvrirMaison(id){
   document.getElementById("mWhats").href="https://wa.me/"+MON_WHATSAPP+"?text="+encodeURIComponent(msg);
   document.getElementById("mWhats").textContent=m.type==="hotel"?"💬 Je veux réserver cet hôtel sur WhatsApp":"💬 Je veux visiter cette maison sur WhatsApp";
   document.getElementById("modalMaison").classList.add("open");
+}
+
+function voirMaisonsVertes(){
+  fermer();
+  var btn=document.querySelectorAll(".filtres button")[3];
+  filtrer("libre",btn);
 }
 
 function ajouterCommentaire(){
@@ -361,30 +456,42 @@ function rechercher(){
     return (m.titre+" "+m.quartier+" "+m.ville+" "+(m.code||"")).toLowerCase().indexOf(q)!==-1;
   });
   if(trouve){map.setView(positionFloue(trouve),15);ouvrirMaison(trouve.id);}
-  else{alert("Non trouvé");housiParle("Essaie LUB-001 ou HOT-001 !","normal");}
+  else{alert("Non trouvé");housiParle("Rien trouvé... Essaie LUB-001 ou HOT-001 !","desole","rouge");}
 }
 function filtrer(f,btn){
   filtreActuel=f;
   document.querySelectorAll(".filtres button").forEach(function(b){b.classList.remove("active");});
   if(btn)btn.classList.add("active");
   afficher();
-  housiParle(f==="hotel"?"Voici les hôtels bleus !":f==="maison"?"Voici les maisons !":"Liste mise à jour !","normal");
+  if(f==="libre")housiParle(pickReplique(REPLIQUES.libre),"normal","vert");
+  else if(f==="liberation")housiParle(pickReplique(REPLIQUES.liberation),"malin","jaune");
+  else if(f==="hotel")housiParle(pickReplique(REPLIQUES.hotel),"cool","bleu");
+  else if(f==="maison")housiParle(pickReplique(REPLIQUES.maison),"normal","vert");
+  else housiParle(pickReplique(REPLIQUES.tout),"normal","");
 }
-function allerVille(lat,lng,z,btn){
+function allerVille(lat,lng,z,btn,nomVille){
   map.setView([lat,lng],z);
   document.querySelectorAll(".villes button").forEach(function(b){b.classList.remove("active");});
   if(btn)btn.classList.add("active");
-  housiParle("Bienvenue sur la zone !","normal");
+  housiParle("Cap sur "+nomVille+" ! On regarde les dispos.","cool","");
 }
 function fermer(){
   document.querySelectorAll(".modal").forEach(function(m){m.classList.remove("open");});
   if(tempMarker){map.removeLayer(tempMarker);tempMarker=null;}
 }
-function ouvrirProposer(){cacherHousi();document.getElementById("modalProposer").classList.add("open");}
+function ouvrirProposer(){
+  document.getElementById("modalProposer").classList.add("open");
+  housiParle("Tu as un bon plan ? Envoie-le à l'admin !","normal","vert");
+}
 function demanderCodeAdmin(){
   var code=prompt("🔒 Code Admin :");
-  if(code===CODE_ADMIN){cacherHousi();document.getElementById("modalAdmin").classList.add("open");}
-  else if(code!==null){alert("❌ Code incorrect");}
+  if(code===CODE_ADMIN){
+    document.getElementById("modalAdmin").classList.add("open");
+    housiParle("Mode patron activé ! Ajoute du lourd.","cool","");
+  }else if(code!==null){
+    alert("❌ Code incorrect");
+    housiParle("Oups, mauvais code ! Réessaie.","desole","rouge");
+  }
 }
 function envoyerProposition(){
   var nom=document.getElementById("pNom").value.trim(),titre=document.getElementById("pTitre").value.trim(),ville=document.getElementById("pVille").value,quartier=document.getElementById("pQuartier").value.trim();
@@ -426,7 +533,7 @@ function reinitialiserDonnees(){
   sauvegarderStockage();afficher();fermer();
 }
 function localiserMoi(){
-  housiParle("Je cherche le plus proche...","normal");
+  housiParle("Radar activé ! Je cherche le plus proche...","malin","bleu");
   if(!navigator.geolocation)return alert("Pas de GPS");
   navigator.geolocation.getCurrentPosition(function(pos){
     var lat=pos.coords.latitude,lng=pos.coords.longitude;
