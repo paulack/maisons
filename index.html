@@ -54,16 +54,70 @@ input,textarea,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd
 .details div{background:#fff;padding:8px;border-radius:8px;border:1px solid #eee}
 .coordBox{background:#e8f5e9;padding:10px;border-radius:10px;font-size:13px;margin:6px 0;display:none}
 label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
-/* HOUSI ARRANGE - 1 SEUL VISAGE */
-#housi{position:fixed;bottom:150px;left:8px;z-index:1500;display:flex;gap:8px;align-items:flex-end;max-width:92%}
-#housi.hidden{display:none}
-#housiFace{width:66px;height:66px;min-width:66px;background:#FFD93D;border:3px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 5px 12px #0003;position:relative}
-#housiEmoji{font-size:42px;line-height:1}
-#housiFace.parle #housiEmoji{animation:parle 0.28s infinite}
-@keyframes parle{0%{transform:scale(1)}25%{transform:scale(1.15) translateY(-2px)}50%{transform:scale(0.95)}75%{transform:scale(1.12)}100%{transform:scale(1)}}
-#housiChapeau{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:22px;display:none}
-#housiFace.chapeau #housiChapeau{display:block}
-#housiBulle{background:#fff;border:2px solid #111;border-radius:18px 18px 18px 4px;padding:9px 11px;font-size:13px;font-weight:bold;box-shadow:0 4px 12px #0003;max-width:210px;line-height:1.35;min-height:40px}
+
+/* ===== HOUSI - PETIT BONHOMME QUI PARLE ===== */
+#housi{
+  position:fixed;
+  bottom:118px;
+  left:8px;
+  z-index:1500;
+  display:flex;
+  gap:8px;
+  align-items:flex-end;
+  max-width:92%;
+  pointer-events:auto;
+}
+#housi.hidden{display:none!important}
+#housiPerso{
+  width:78px;
+  height:92px;
+  min-width:78px;
+  cursor:pointer;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,0.35));
+  transition:transform 0.2s;
+  transform-origin:bottom center;
+}
+#housiPerso:active{transform:scale(0.92)}
+#housiPerso.parle{
+  animation:housiBounce 0.35s ease-in-out infinite alternate;
+}
+@keyframes housiBounce{
+  0%{transform:translateY(0) rotate(-1deg)}
+  100%{transform:translateY(-4px) rotate(1.5deg)}
+}
+#housiPerso.idle{
+  animation:housiBreathe 2.8s ease-in-out infinite;
+}
+@keyframes housiBreathe{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-2px)}
+}
+#housiBulle{
+  background:#fff;
+  border:2.5px solid #0A1A4A;
+  border-radius:18px 18px 18px 4px;
+  padding:9px 12px;
+  font-size:13px;
+  font-weight:bold;
+  color:#0A1A4A;
+  box-shadow:0 5px 14px rgba(0,0,0,0.25);
+  max-width:215px;
+  line-height:1.35;
+  min-height:42px;
+  margin-bottom:18px;
+  position:relative;
+}
+#housiBulle::after{
+  content:"";
+  position:absolute;
+  left:-9px;
+  bottom:8px;
+  width:0;
+  height:0;
+  border-top:7px solid transparent;
+  border-bottom:7px solid transparent;
+  border-right:9px solid #0A1A4A;
+}
 </style>
 </head>
 <body>
@@ -78,213 +132,62 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 <button class="ajout" onclick="ouvrirProposer()">+ Proposer maison / hôtel</button>
 <button class="gpsBtn" onclick="localiserMoi()">📍 Moi - Proche</button>
 <button class="adminBtn" onclick="demanderCodeAdmin()">🔒 Admin</button>
-<div id="housi"><div id="housiFace" onclick="housiCoucou()"><div id="housiChapeau">🎩</div><span id="housiEmoji">😃</span></div><div id="housiBulle">Salut ! 👋 Moi c'est Housi !</div></div>
+
+<!-- PETIT BONHOMME HOUSI ANIMÉ -->
+<div id="housi">
+  <svg id="housiPerso" class="idle" viewBox="0 0 100 120" onclick="housiCoucou()" xmlns="http://www.w3.org/2000/svg">
+    <!-- Corps / Veste My Houseli -->
+    <path d="M22,118 C22,88 34,82 50,82 C66,82 78,88 78,118 Z" fill="#0A1A4A" stroke="#111" stroke-width="2.5"/>
+    <!-- Chemise blanche & cravate dorée -->
+    <polygon points="41,83 59,83 50,104" fill="#fff"/>
+    <polygon points="48,85 52,85 54,108 50,115 46,108" fill="#D4AF37" stroke="#111" stroke-width="1"/>
+    <!-- Petit bras qui salue -->
+    <g id="housiBras">
+      <path d="M24,95 C14,90 10,80 14,72" fill="none" stroke="#0A1A4A" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="14" cy="70" r="6" fill="#FFD9A0" stroke="#111" stroke-width="2"/>
+    </g>
+    <!-- Cou -->
+    <rect x="44" y="74" width="12" height="12" rx="4" fill="#FFD9A0" stroke="#111" stroke-width="2"/>
+    <!-- Oreilles -->
+    <circle cx="20" cy="52" r="7" fill="#FFD9A0" stroke="#111" stroke-width="2.5"/>
+    <circle cx="80" cy="52" r="7" fill="#FFD9A0" stroke="#111" stroke-width="2.5"/>
+    <!-- Tête -->
+    <circle cx="50" cy="48" r="30" fill="#FFD9A0" stroke="#111" stroke-width="2.8"/>
+    <!-- Joues roses -->
+    <ellipse cx="32" cy="56" rx="5" ry="3" fill="#FF9AA2" opacity="0.55"/>
+    <ellipse cx="68" cy="56" rx="5" ry="3" fill="#FF9AA2" opacity="0.55"/>
+    <!-- Cheveux / Casquette stylée -->
+    <path d="M21,42 C21,20 34,14 50,14 C66,14 79,20 79,42 C72,30 60,26 50,26 C40,26 28,30 21,42 Z" fill="#1C1C1C" stroke="#111" stroke-width="2"/>
+    <!-- Sourcils -->
+    <g id="housiSourcils">
+      <path d="M32,37 Q39,33 44,37" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M56,37 Q61,33 68,37" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <!-- Yeux -->
+    <g id="housiYeux">
+      <ellipse id="oeilG" cx="38" cy="46" rx="5" ry="5.5" fill="#fff" stroke="#111" stroke-width="1.8"/>
+      <circle cx="39" cy="46.5" r="2.7" fill="#111"/>
+      <circle cx="40" cy="45" r="1" fill="#fff"/>
+      <ellipse id="oeilD" cx="62" cy="46" rx="5" ry="5.5" fill="#fff" stroke="#111" stroke-width="1.8"/>
+      <circle cx="61" cy="46.5" r="2.7" fill="#111"/>
+      <circle cx="62" cy="45" r="1" fill="#fff"/>
+    </g>
+    <!-- Lunettes de soleil (mode cool) -->
+    <g id="housiLunettes" style="display:none">
+      <rect x="27" y="40" width="20" height="12" rx="4" fill="#111" stroke="#D4AF37" stroke-width="1.5"/>
+      <rect x="53" y="40" width="20" height="12" rx="4" fill="#111" stroke="#D4AF37" stroke-width="1.5"/>
+      <line x1="47" y1="45" x2="53" y2="45" stroke="#D4AF37" stroke-width="2"/>
+    </g>
+    <!-- Petit nez -->
+    <path d="M48,51 Q50,55 52,51" fill="none" stroke="#C68642" stroke-width="2" stroke-linecap="round"/>
+    <!-- BOUCHE ANIMÉE -->
+    <g id="housiBouche">
+      <path id="boucheForme" d="M40,61 Q50,69 60,61" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div id="housiBulle">Salut ! 👋 Moi c'est Housi !</div>
+</div>
+
 <div id="modalMaison" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button class="close" onclick="fermer()">×</button><h2 id="mTitre"></h2><div id="mBadge"></div><div><span class="code" id="mCode"></span></div><p id="mVille" style="font-weight:bold;margin:4px 0"></p><p id="mPrix" style="font-size:18px;font-weight:bold"></p><div id="mDetails" class="details"></div><p id="mDesc"></p><div id="mAgent" class="agentBox"></div><div style="font-weight:bold;margin-top:10px">📸 Photos (5 max)</div><div id="mPhotos" class="galerie"></div><div class="protect">🔒 Position exacte cachée. Contact unique : 084 27 28 132. Ne payez jamais à un autre numéro.</div><a id="mWhats" class="wa" target="_blank">💬 Je veux visiter / réserver sur WhatsApp</a><a class="wa wa2" href="https://wa.me/243842728132?text=Bonjour%20My%20Houseli" target="_blank">📞 Appeler : 084 27 28 132</a><h3 style="margin-top:16px">Commentaires</h3><div id="mCommentaires"></div><input id="nomCom" placeholder="Ton nom"><textarea id="txtCom" placeholder="Ecris un commentaire..."></textarea><button class="btn" onclick="ajouterCommentaire()">Publier commentaire</button></div></div>
 <div id="modalProposer" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button class="close" onclick="fermer()">×</button><h2>Proposer maison / hôtel</h2><input id="pNom" placeholder="Ton nom ex: Jean"><select id="pType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select><input id="pTitre" placeholder="Titre ex: Villa Bel Air"><select id="pVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select><input id="pQuartier" placeholder="Quartier ex: Bel Air"><select id="pStatut"><option value="libre">✅ Libre / Disponible</option><option value="occupe">🔴 Occupe / Complet</option><option value="liberation">🟡 En liberation</option></select><input id="pPrix" placeholder="Prix ex: 250$ / mois ou 20$ / nuit"><input id="pPieces" placeholder="Nombre de pièces ex: 5"><input id="pChambres" placeholder="Nombre de chambres ex: 3"><select id="pElec"><option value="Oui">💡 Electricité : Oui</option><option value="Non">💡 Electricité : Non</option></select><select id="pEau"><option value="Oui">💧 Eau : Oui</option><option value="Non">💧 Eau : Non</option></select><select id="pRobinet"><option value="Oui">🚰 Robinet : Oui</option><option value="Non">🚰 Robinet : Non</option></select><select id="pToilette"><option value="Dedans">🚽 Toilette : Dedans</option><option value="Dehors">🚽 Toilette : Dehors</option></select><input id="pAgent" placeholder="Nom du commissionnaire / gérant"><textarea id="pDesc" placeholder="Description..."></textarea><button class="btn" style="background:#25D366" onclick="envoyerProposition()">📩 Envoyer à l'admin</button></div></div>
-<div id="modalAdmin" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button class="close" onclick="fermer()">×</button><h2>🔒 Admin</h2><button class="btn btn-gps" onclick="prendrePositionGPS()">📍 Prendre ma position GPS</button><div id="coordBox" class="coordBox"></div><label>Type</label><select id="aType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select><label>Titre</label><input id="aTitre" placeholder="Titre"><label>Ville</label><select id="aVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select><label>Quartier</label><input id="aQuartier" placeholder="Quartier"><label>Statut</label><select id="aStatut"><option value="libre">✅ Libre</option><option value="occupe">🔴 Occupe</option><option value="liberation">🟡 En liberation</option></select><label>Prix</label><input id="aPrix" placeholder="250$ / mois ou 20$ / nuit"><label>Pièces</label><input id="aPieces" type="number" placeholder="Ex: 5"><label>Chambres</label><input id="aChambres" type="number" placeholder="Ex: 3"><label>Electricité</label><select id="aElec"><option>Oui</option><option>Non</option></select><label>Eau</label><select id="aEau"><option>Oui</option><option>Non</option></select><label>Robinet</label><select id="aRobinet"><option>Oui</option><option>Non</option></select><label>Toilette</label><select id="aToilette"><option>Dedans</option><option>Dehors</option></select><label>Latitude</label><input id="aLat" type="number" step="any"><label>Longitude</label><input id="aLng" type="number" step="any"><label>Gérant</label><input id="aAgent" placeholder="Ex: Jean K."><label>Description</label><textarea id="aDesc"></textarea><label>📸 Photos - 5 max</label><input id="aPhoto1" placeholder="Photo 1"><input id="aPhoto2" placeholder="Photo 2"><input id="aPhoto3" placeholder="Photo 3"><input id="aPhoto4" placeholder="Photo 4"><input id="aPhoto5" placeholder="Photo 5"><button class="btn" style="background:#25D366" onclick="sauvegarderMaison()">✅ Publier</button><button class="btn btn-reset" onclick="reinitialiserDonnees()">Reinitialiser</button></div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-var MON_WHATSAPP="243842728132"; var CODE_ADMIN="1410";
-var PHOTO_MAISON="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=500";
-var PHOTO_HOTEL="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500";
-var maisonsDefaut=[
-{id:1,type:"maison",code:"LUB-001",titre:"Villa Bel Air",ville:"Lubumbashi",quartier:"Bel Air",lat:-11.658,lng:27.48,statut:"libre",prix:"350$ / mois",desc:"3 chambres, salon, garage.",agent:"Jean K.",pieces:"5",chambres:"3",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON,PHOTO_MAISON,PHOTO_MAISON,PHOTO_MAISON,PHOTO_MAISON],commentaires:[]},
-{id:2,type:"maison",code:"LUB-002",titre:"Maison Kenya",ville:"Lubumbashi",quartier:"Kenya",lat:-11.673,lng:27.49,statut:"occupe",prix:"200$ / mois",desc:"2 chambres.",agent:"Papy M.",pieces:"4",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
-{id:3,type:"maison",code:"LUB-003",titre:"Maison Joli Site",ville:"Lubumbashi",quartier:"Joli Site",lat:-11.645,lng:27.46,statut:"liberation",prix:"280$ / mois",desc:"Sera libre bientôt.",agent:"Jean K.",pieces:"5",chambres:"3",elec:"Oui",eau:"Non",robinet:"Non",toilette:"Dehors",photos:[PHOTO_MAISON],commentaires:[]},
-{id:4,type:"maison",code:"LIK-001",titre:"Villa Likasi",ville:"Likasi",quartier:"Centre",lat:-10.983,lng:26.733,statut:"libre",prix:"180$ / mois",desc:"Pres du marché.",agent:"Sarah L.",pieces:"4",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
-{id:5,type:"maison",code:"LIK-002",titre:"Maison Panda",ville:"Likasi",quartier:"Panda",lat:-10.975,lng:26.74,statut:"occupe",prix:"150$ / mois",desc:"Occupee.",agent:"Sarah L.",pieces:"3",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Non",toilette:"Dehors",photos:[PHOTO_MAISON],commentaires:[]},
-{id:6,type:"maison",code:"LIK-003",titre:"Maison Kikula",ville:"Likasi",quartier:"Kikula",lat:-10.99,lng:26.72,statut:"liberation",prix:"120$ / mois",desc:"En liberation.",agent:"Sarah L.",pieces:"3",chambres:"1",elec:"Non",eau:"Oui",robinet:"Oui",toilette:"Dehors",photos:[PHOTO_MAISON],commentaires:[]},
-{id:7,type:"maison",code:"KOL-001",titre:"Villa Kolwezi",ville:"Kolwezi",quartier:"Centre",lat:-10.716,lng:25.466,statut:"libre",prix:"300$ / mois",desc:"Moderne.",agent:"David K.",pieces:"6",chambres:"4",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
-{id:8,type:"maison",code:"KOL-002",titre:"Maison Manika",ville:"Kolwezi",quartier:"Manika",lat:-10.725,lng:25.47,statut:"occupe",prix:"220$ / mois",desc:"Occupee.",agent:"David K.",pieces:"4",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
-{id:9,type:"maison",code:"KOL-003",titre:"Maison Joli Site K.",ville:"Kolwezi",quartier:"Joli Site",lat:-10.71,lng:25.46,statut:"liberation",prix:"190$ / mois",desc:"Bientôt libre.",agent:"David K.",pieces:"4",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Non",toilette:"Dehors",photos:[PHOTO_MAISON],commentaires:[]},
-{id:10,type:"hotel",code:"HOT-001",titre:"Hôtel Karibu",ville:"Lubumbashi",quartier:"Centre Ville",lat:-11.663,lng:27.475,statut:"libre",prix:"25$ / nuit",desc:"Chambre propre, wifi, petit déjeuner.",agent:"Gérant Karibu",pieces:"20",chambres:"20",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_HOTEL,PHOTO_HOTEL,PHOTO_HOTEL,PHOTO_HOTEL,PHOTO_HOTEL],commentaires:[]},
-{id:11,type:"hotel",code:"HOT-002",titre:"Hôtel Bel Air Petit Prix",ville:"Lubumbashi",quartier:"Bel Air",lat:-11.66,lng:27.482,statut:"libre",prix:"15$ / nuit",desc:"Petit hôtel simple et propre.",agent:"Gérant Bel Air",pieces:"12",chambres:"12",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_HOTEL],commentaires:[]},
-{id:12,type:"hotel",code:"HOT-003",titre:"Hôtel Likasi Centre",ville:"Likasi",quartier:"Centre",lat:-10.982,lng:26.735,statut:"libre",prix:"18$ / nuit",desc:"Au centre de Likasi.",agent:"Gérant Likasi",pieces:"10",chambres:"10",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_HOTEL],commentaires:[]},
-{id:13,type:"hotel",code:"HOT-004",titre:"Hôtel Kolwezi Palace",ville:"Kolwezi",quartier:"Centre",lat:-10.718,lng:25.468,statut:"libre",prix:"30$ / nuit",desc:"Climatisée, wifi.",agent:"Gérant Kolwezi",pieces:"15",chambres:"15",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_HOTEL],commentaires:[]}
-];
-var maisons=JSON.parse(JSON.stringify(maisonsDefaut));
-try{var raw=localStorage.getItem("maisons_arrange");if(raw){var d=JSON.parse(raw);if(d&&d.length&&d[0].chambres!==undefined)maisons=d;}}catch(e){}
-function sauvegarderStockage(){try{localStorage.setItem("maisons_arrange",JSON.stringify(maisons));localStorage.removeItem("maisons");}catch(e){}}
-var map=L.map("map",{zoomControl:false}).setView([-11.6609,27.4794],13);
-L.control.zoom({position:"bottomleft"}).addTo(map);
-var coucheCarte=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
-var coucheSat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19});
-var coucheActuelle=coucheCarte;
-function changerFond(type){
- if(type==="sat"){map.removeLayer(coucheActuelle);coucheActuelle=coucheSat;coucheSat.addTo(map);document.getElementById("btnSat").classList.add("active");document.getElementById("btnCarte").classList.remove("active");housiParle("Waouh ! Vue satellite ! Tu vois même les toits !","😎");}
- else{map.removeLayer(coucheActuelle);coucheActuelle=coucheCarte;coucheCarte.addTo(map);document.getElementById("btnCarte").classList.add("active");document.getElementById("btnSat").classList.remove("active");housiParle("On revient sur la carte, c'est plus facile !","😃");}
-}
-function positionFloue(m){var seed=(m.id*7919)%100;var dx=((seed%7)-3)*0.0006;var dy=((seed%5)-2)*0.0006;return [m.lat+dx,m.lng+dy];}
-var markers=[];var tempMarker=null;var maisonOuverte=null;var filtreActuel="tout";var monMarker=null;var cercles=[];
-var FACES=["😃","😎","🥰","🥳","😜","😉","😆","🤭","😏","🤩","😇"];
-var CHAPEAUX=["🎩","❤️","✨","🎉","👑",""];
-var housiTimer=null;
-function changerPersonnalite(face){
- var emoji=document.getElementById("housiEmoji");var ch=document.getElementById("housiChapeau");var f=document.getElementById("housiFace");
- if(!emoji) return;
- emoji.innerText=face||FACES[Math.floor(Math.random()*FACES.length)];
- var c=CHAPEAUX[Math.floor(Math.random()*CHAPEAUX.length)];
- if(c){ch.innerText=c;f.classList.add("chapeau");}else{f.classList.remove("chapeau");}
-}
-function housiParle(texte,face){
- var bulle=document.getElementById("housiBulle");var f=document.getElementById("housiFace");
- if(!bulle) return;
- document.getElementById("housi").classList.remove("hidden");
- changerPersonnalite(face);
- bulle.innerText="";f.classList.add("parle");
- var i=0;clearInterval(housiTimer);
- housiTimer=setInterval(function(){bulle.innerText=texte.slice(0,i);i++;if(i>texte.length){clearInterval(housiTimer);f.classList.remove("parle");}},30);
-}
-function housiCoucou(){housiParle("Coucou ! 👋 Vert = maison, Bleu = hôtel !","😃");}
-setTimeout(function(){housiParle("Salut ! Moi c'est Housi ! Tu veux une maison ou un petit hôtel ?","😃");},1200);
-setInterval(function(){try{if(!document.getElementById("housi").classList.contains("hidden"))changerPersonnalite();}catch(e){}},6000);
-map.on("click",function(e){var lat=Number(e.latlng.lat.toFixed(6));var lng=Number(e.latlng.lng.toFixed(6));document.getElementById("aLat").value=lat;document.getElementById("aLng").value=lng;if(tempMarker)map.removeLayer(tempMarker);tempMarker=L.marker([lat,lng]).addTo(map);});
-function icone(m){
- if(m.type==="hotel") return L.divIcon({className:"",html:"<div style='width:30px;height:30px;background:#007bff;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px'>🏨</div>",iconSize:[30,30],iconAnchor:[15,15]});
- var c=m.statut==="libre"?"#25D366":m.statut==="occupe"?"#dc3545":"#ffc107";
- return L.divIcon({className:"",html:"<div style='width:28px;height:28px;background:"+c+";border:3px solid #fff;border-radius:50%'></div>",iconSize:[28,28],iconAnchor:[14,14]});
-}
-function filtrerOK(m){if(filtreActuel==="tout")return true;if(filtreActuel==="maison")return m.type==="maison";if(filtreActuel==="hotel")return m.type==="hotel";return m.statut===filtreActuel;}
-function afficher(){
- markers.forEach(function(m){map.removeLayer(m);});
- cercles.forEach(function(c){map.removeLayer(c);});
- markers=[];cercles=[];
- maisons.filter(filtrerOK).forEach(function(m){
-  var pos=positionFloue(m);
-  var mk=L.marker(pos,{icon:icone(m)}).addTo(map);
-  mk.on("click",function(ev){L.DomEvent.stopPropagation(ev);ouvrirMaison(m.id);});
-  markers.push(mk);
-  var col=m.type==="hotel"?"#007bff":"#111";
-  cercles.push(L.circle(pos,{radius:220,color:col,fillColor:col,fillOpacity:0.08,weight:1}).addTo(map));
- });
-}
-function ouvrirMaison(id){
- var m=null;for(var i=0;i<maisons.length;i++){if(maisons[i].id===id)m=maisons[i];}
- if(!m) return;
- maisonOuverte=m;
- document.getElementById("housi").classList.add("hidden");
- document.getElementById("mTitre").innerText=(m.type==="hotel"?"🏨 ":"🏠 ")+m.titre;
- document.getElementById("mBadge").innerHTML=m.type==="hotel"?"<span class='badge hotel'>💙 HÔTEL - DISPONIBLE</span>":"<span class='badge "+m.statut+"'>"+(m.statut==="libre"?"✅ LIBRE":m.statut==="occupe"?"🔴 OCCUPE":"🟡 EN LIBERATION")+"</span>";
- document.getElementById("mCode").innerText="CODE : "+(m.code||"");
- document.getElementById("mVille").innerText=m.ville+" - Quartier "+m.quartier+" (zone approximative)";
- document.getElementById("mPrix").innerText=m.prix+(m.type==="hotel"?" - par nuit":"");
- document.getElementById("mDetails").innerHTML="<div>🏠 <b>Type :</b> "+(m.type==="hotel"?"Hôtel":"Maison")+"</div><div>🛏️ <b>Chambres :</b> "+(m.chambres||"-")+"</div><div>🏠 <b>Pièces :</b> "+(m.pieces||"-")+"</div><div>💡 <b>Electricité :</b> "+(m.elec||"-")+"</div><div>💧 <b>Eau :</b> "+(m.eau||"-")+"</div><div>🚰 <b>Robinet :</b> "+(m.robinet||"-")+"</div><div>🚽 <b>Toilette :</b> "+(m.toilette||"-")+"</div><div>💰 <b>Prix :</b> "+m.prix+"</div>";
- document.getElementById("mDesc").innerText=m.desc;
- document.getElementById("mAgent").innerHTML=m.agent?("👤 <b>Agent :</b> "+m.agent):"👤 Equipe My Houseli";
- var ph="";if(m.photos&&m.photos.length){for(var j=0;j<Math.min(5,m.photos.length);j++){ph+="<img src='"+m.photos[j]+"'>";}}
- document.getElementById("mPhotos").innerHTML=ph||"Pas de photo";
- var com="Aucun commentaire";if(m.commentaires&&m.commentaires.length){com="";for(var k=0;k<m.commentaires.length;k++){com+="<div class='comment'><b>"+m.commentaires[k].nom+"</b><br>"+m.commentaires[k].msg+"</div>";}}
- document.getElementById("mCommentaires").innerHTML=com;
- var msg=m.type==="hotel"?"Bonjour, je veux réserver l'hôtel "+(m.code||"")+" - "+m.titre+" à "+m.quartier+" ("+m.ville+") - "+m.prix+" par nuit":"Bonjour, je veux visiter la maison "+(m.code||"")+" - "+m.titre+" à "+m.quartier+" ("+m.ville+") - "+m.prix;
- document.getElementById("mWhats").href="https://wa.me/"+MON_WHATSAPP+"?text="+encodeURIComponent(msg);
- document.getElementById("mWhats").innerText=m.type==="hotel"?"💬 Je veux réserver cet hôtel sur WhatsApp":"💬 Je veux visiter cette maison sur WhatsApp";
- document.getElementById("modalMaison").classList.add("open");
-}
-function ajouterCommentaire(){
- if(!maisonOuverte) return;
- var nom=document.getElementById("nomCom").value.trim()||"Anonyme";
- var msg=document.getElementById("txtCom").value.trim();
- if(!msg) return alert("Ecris un commentaire");
- maisonOuverte.commentaires.push({nom:nom,msg:msg});
- sauvegarderStockage();
- document.getElementById("txtCom").value="";
- ouvrirMaison(maisonOuverte.id);
-}
-function rechercher(){
- var q=document.getElementById("recherche").value.trim().toLowerCase();
- if(!q) return;
- var trouve=null;for(var i=0;i<maisons.length;i++){var s=(maisons[i].titre+" "+maisons[i].quartier+" "+maisons[i].ville+" "+(maisons[i].code||"")).toLowerCase();if(s.indexOf(q)!==-1){trouve=maisons[i];break;}}
- if(trouve){var pos=positionFloue(trouve);map.setView(pos,15);ouvrirMaison(trouve.id);}
- else{alert("Non trouvé");housiParle("Hmm je ne trouve pas... Essaie LUB-001","🤭");}
-}
-function filtrer(f,btn){
- filtreActuel=f;
- var all=document.querySelectorAll(".filtres button");for(var i=0;i<all.length;i++)all[i].classList.remove("active");
- if(btn)btn.classList.add("active");
- afficher();
- if(f==="hotel")housiParle("Voici les hôtels BLEUS !","😎");
- else if(f==="maison")housiParle("Voici que les MAISONS !","😃");
- else if(f==="libre")housiParle("Voici les maisons LIBRES !","🥳");
- else if(f==="liberation")housiParle("Voici les maisons bientôt libres !","😏");
- else housiParle("Voici tout ! Maisons + Hôtels !","🤩");
-}
-function allerVille(lat,lng,z,btn){
- map.setView([lat,lng],z);
- var all=document.querySelectorAll(".villes button");for(var i=0;i<all.length;i++)all[i].classList.remove("active");
- if(btn)btn.classList.add("active");
- housiParle("Super choix ! Vert = maison, Bleu = hôtel !","😃");
-}
-function fermer(){
- var all=document.querySelectorAll(".modal");for(var i=0;i<all.length;i++)all[i].classList.remove("open");
- document.getElementById("housi").classList.remove("hidden");
- if(tempMarker){map.removeLayer(tempMarker);tempMarker=null;}
-}
-function ouvrirProposer(){document.getElementById("modalProposer").classList.add("open");document.getElementById("housi").classList.add("hidden");housiParle("Tu as une maison ou un hôtel ? Propose-la !","🥰");}
-function demanderCodeAdmin(){
- var code=prompt("🔒 Code Admin :");
- if(code===CODE_ADMIN){document.getElementById("modalAdmin").classList.add("open");document.getElementById("housi").classList.add("hidden");}
- else if(code!==null){alert("❌ Code incorrect");}
-}
-function envoyerProposition(){
- var nom=document.getElementById("pNom").value.trim();
- var titre=document.getElementById("pTitre").value.trim();
- var ville=document.getElementById("pVille").value;
- var quartier=document.getElementById("pQuartier").value.trim();
- if(!nom||!titre||!quartier) return alert("Remplis nom, titre et quartier");
- var msg="NOUVELLE PROPOSITION Type : "+document.getElementById("pType").value+" Nom : "+nom+" Titre : "+titre+" Ville : "+ville+" Quartier : "+quartier+" Statut : "+document.getElementById("pStatut").value+" Prix : "+document.getElementById("pPrix").value+" Chambres : "+document.getElementById("pChambres").value+" Gérant : "+document.getElementById("pAgent").value+" Desc : "+document.getElementById("pDesc").value;
- window.open("https://wa.me/"+MON_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
- fermer();alert("✅ Proposition envoyée !");
-}
-function genererCode(ville,type){
- if(type==="hotel"){var c=0;for(var i=0;i<maisons.length;i++)if(maisons[i].type==="hotel")c++;return "HOT-"+String(c+1).padStart(3,"0");}
- var prefix=ville==="Likasi"?"LIK":ville==="Kolwezi"?"KOL":"LUB";
- var n=0;for(var j=0;j<maisons.length;j++)if(maisons[j].ville===ville&&maisons[j].type!=="hotel")n++;
- return prefix+"-"+String(n+1).padStart(3,"0");
-}
-function prendrePositionGPS(){
- if(!navigator.geolocation) return alert("Pas de GPS");
- document.getElementById("coordBox").style.display="block";
- document.getElementById("coordBox").innerHTML="⏳ Recherche...";
- navigator.geolocation.getCurrentPosition(function(pos){
-  var lat=Number(pos.coords.latitude.toFixed(6));var lng=Number(pos.coords.longitude.toFixed(6));
-  document.getElementById("aLat").value=lat;document.getElementById("aLng").value=lng;
-  document.getElementById("coordBox").innerHTML="✅ Position : "+lat+" , "+lng;
-  if(tempMarker)map.removeLayer(tempMarker);
-  tempMarker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],16);
- },function(){document.getElementById("coordBox").innerHTML="❌ Active le GPS";});
-}
-function sauvegarderMaison(){
- var titre=document.getElementById("aTitre").value.trim();
- var ville=document.getElementById("aVille").value;
- var type=document.getElementById("aType").value;
- var lat=parseFloat(document.getElementById("aLat").value);
- var lng=parseFloat(document.getElementById("aLng").value);
- if(!titre||isNaN(lat)||isNaN(lng))return alert("Clique d'abord sur GPS ou sur la carte.");
- var photos=[];
- var ids=["aPhoto1","aPhoto2","aPhoto3","aPhoto4","aPhoto5"];
- for(var i=0;i<ids.length;i++){var v=document.getElementById(ids[i]).value.trim();if(v)photos.push(v);}
- var def=type==="hotel"?PHOTO_HOTEL:PHOTO_MAISON;
- var nouvelle={id:Date.now(),type:type,code:genererCode(ville,type),titre:titre,ville:ville,quartier:document.getElementById("aQuartier").value.trim()||"Quartier",lat:lat,lng:lng,statut:document.getElementById("aStatut").value,prix:document.getElementById("aPrix").value.trim()||"Prix a discuter",desc:document.getElementById("aDesc").value.trim()||"Pas de description",agent:document.getElementById("aAgent").value.trim()||"",pieces:document.getElementById("aPieces").value||"-",chambres:document.getElementById("aChambres").value||"-",elec:document.getElementById("aElec").value,eau:document.getElementById("aEau").value,robinet:document.getElementById("aRobinet").value,toilette:document.getElementById("aToilette").value,photos:photos.length?photos.slice(0,5):[def],commentaires:[]};
- maisons.push(nouvelle);sauvegarderStockage();afficher();fermer();
- var pos=positionFloue(nouvelle);map.setView(pos,15);ouvrirMaison(nouvelle.id);
-}
-function reinitialiserDonnees(){if(!confirm("Reinitialiser ?"))return;maisons=JSON.parse(JSON.stringify(maisonsDefaut));sauvegarderStockage();afficher();fermer();}
-function localiserMoi(){
- housiParle("Je cherche le plus proche...","😏");
- if(!navigator.geolocation)return alert("Pas de GPS");
- navigator.geolocation.getCurrentPosition(function(pos){
-  var lat=pos.coords.latitude;var lng=pos.coords.longitude;
-  if(monMarker)map.removeLayer(monMarker);
-  monMarker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],14);
-  var proche=null;var distMin=999999;
-  for(var i=0;i<maisons.length;i++){var d=Math.sqrt(Math.pow(maisons[i].lat-lat,2)+Math.pow(maisons[i].lng-lng,2));if(d<distMin){distMin=d;proche=maisons[i];}}
-  var km=(distMin*111).toFixed(1);
-  alert("Le plus proche : "+proche.titre+" - "+proche.prix+" - "+km+" km");
-  ouvrirMaison(proche.id);
- },function(){alert("Active le GPS");});
-}
-afficher();
-setTimeout(function(){map.invalidateSize();},600);
-</script>
-</body>
-</html>
+<div id="modalAdmin" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button class="close" onclick="fermer()">×</button><h2>🔒 Admin</h2><button class="btn btn-gps" onclick="prendrePositionGPS()">📍 Prendre ma position GPS</button><div id="coordBox" class="coordBox"></div><label>Type</label><select id="aType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select><label>Titre</label><input id="aTitre" placeholder="Titre"><label>Ville</label><select id="aVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select><label>Quartier</label><input id="aQuartier" placeholder="Quartier"><label>Statut</label><select id="aStatut"><option value="libre">✅ Libre</option><option value="occupe">🔴 Occupe</option><option value="liberation">🟡 En liberation</option></select><label>Prix</label><input id="aPrix" placeholder="250$ / mois ou 20$ / nuit"><label>Pièces</label><input id="aPieces" type="number" placeholder="Ex: 5"><label>Chambres</label><input id="aChambres" type="number" placeholder="Ex: 3"><label>Electricité</label><select id="aElec"><option>Oui</option><option>Non</option></select><label>Eau</label><select id="aEau"><option>Oui</option><option>Non</option></select><label>Robinet</label><select id="aRobinet"><option>Oui</option><option>Non</option></select><label>Toilette</label><select id="aToilette"><option>Dedans</option><option>Dehors</option></select><label>Latitude</label><input id="aLat" type="number" step="any"><label>Longitude</label><input id="aLng" type="number" step="any"><label>Gérant</label><input id="
