@@ -7,71 +7,27 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-html,body,#map{height:100vh;width:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden}
+#map{height:100vh;width:100%;background:#ddd;position:absolute;top:0;left:0}
 .top{position:absolute;top:6px;left:8px;right:8px;z-index:1000;display:flex;gap:5px;flex-direction:column}
 .logo{background:linear-gradient(135deg,#050A1F 0%,#0A1A4A 45%,#132E7A 100%);padding:7px 8px;border-radius:12px;text-align:center;box-shadow:6px 6px 0px #D4AF37;border:1px solid #2A4AA0;position:relative}
-.logo-titre{font-size:20px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:2px 2px 0px #D4AF37}
-.logo-sub{font-size:9px;letter-spacing:2px;color:#D4AF37;font-weight:bold;margin-top:1px}
-.logo-sticker{position:absolute;top:-9px;right:-6px;background:#FFD700;color:#111;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:900;transform:rotate(12deg);box-shadow:2px 2px 0 #000;animation:bounce 1.5s infinite}
-@keyframes bounce{0%,100%{transform:rotate(12deg) translateY(0)}50%{transform:rotate(12deg) translateY(-4px)}}
-.search{background:#fff;padding:6px;border-radius:12px;box-shadow:0 4px 14px #0002;display:flex;gap:6px}
+.logo-titre{font-size:20px;font-weight:900;letter-spacing:1px;color:#fff}
+.logo-sub{font-size:9px;letter-spacing:2px;color:#D4AF37;font-weight:bold}
+.logo-sticker{position:absolute;top:-9px;right:-6px;background:#FFD700;color:#111;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:900;transform:rotate(12deg)}
+.search{background:#fff;padding:6px;border-radius:12px;display:flex;gap:6px}
 .search input{flex:1;border:none;outline:none;font-size:14px;padding:4px}
-.search button{background:#111;color:#fff;border:none;padding:7px 12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px}
-.villes{display:flex;gap:5px;overflow-x:auto}.villes button{background:#fff;border:1px solid #ddd;padding:5px 10px;border-radius:20px;white-space:nowrap;cursor:pointer;font-weight:bold;font-size:12px}.villes button.active{background:#111;color:#fff}
-.filtres{display:flex;gap:5px;overflow-x:auto}.filtres button{padding:5px 9px;border-radius:20px;border:2px solid transparent;font-weight:bold;cursor:pointer;background:#fff;font-size:12px}.filtres button.active{border-color:#111}
+.search button{background:#111;color:#fff;border:none;padding:7px 12px;border-radius:10px;font-weight:bold;font-size:13px}
+.villes{display:flex;gap:5px;overflow-x:auto}.villes button{background:#fff;border:1px solid #ddd;padding:5px 10px;border-radius:20px;white-space:nowrap;font-weight:bold;font-size:12px}.villes button.active{background:#111;color:#fff}
+.filtres{display:flex;gap:5px;overflow-x:auto}.filtres button{padding:5px 9px;border-radius:20px;border:2px solid transparent;font-weight:bold;background:#fff;font-size:12px}.filtres button.active{border-color:#111}
 .tout{background:#eee!important}.vert{background:#d4edda!important}.bleu{background:#cce5ff!important}.jaune{background:#fff3cd!important}
-.fonds{display:flex;gap:5px}.fonds button{flex:1;padding:6px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:bold;cursor:pointer;font-size:12px}.fonds button.active{background:#111;color:#fff}
-.ajout{position:absolute;bottom:12px;right:10px;z-index:1000;background:#25D366;color:#fff;border:none;padding:11px 14px;border-radius:50px;font-size:13px;font-weight:bold;box-shadow:0 4px 12px #0004;cursor:pointer}
-.gpsBtn{position:absolute;bottom:62px;right:10px;z-index:1000;background:#111;color:#fff;border:none;padding:9px 12px;border-radius:50px;font-size:11px;font-weight:bold;box-shadow:0 4px 12px #0004;cursor:pointer}
-.adminBtn{position:absolute;bottom:12px;left:10px;z-index:1000;background:#fff;color:#111;border:1px solid #ddd;padding:8px 11px;border-radius:50px;font-size:11px;font-weight:bold;box-shadow:0 2px 8px #0002;cursor:pointer}
+.fonds{display:flex;gap:5px}.fonds button{flex:1;padding:6px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:bold;font-size:12px}.fonds button.active{background:#111;color:#fff}
+.ajout{position:absolute;bottom:12px;right:10px;z-index:1000;background:#25D366;color:#fff;border:none;padding:11px 14px;border-radius:50px;font-size:13px;font-weight:bold;cursor:pointer}
+.gpsBtn{position:absolute;bottom:62px;right:10px;z-index:1000;background:#111;color:#fff;border:none;padding:9px 12px;border-radius:50px;font-size:11px;font-weight:bold;cursor:pointer}
+.adminBtn{position:absolute;bottom:12px;left:10px;z-index:1000;background:#fff;color:#111;border:1px solid #ddd;padding:8px 11px;border-radius:50px;font-size:11px;font-weight:bold;cursor:pointer}
 .modal{position:fixed;inset:0;background:#0008;z-index:2000;display:none;align-items:flex-end}.modal.open{display:flex}
 .box{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px}.box img{width:100%;height:210px;object-fit:cover;border-radius:14px;background:#eee}
 .galerie{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.galerie img{height:120px}.galerie img:first-child{grid-column:span 2;height:210px}
 .badge{padding:6px 12px;border-radius:20px;display:inline-block;font-weight:bold;margin:6px 0;font-size:13px}.badge.libre{background:#25D366;color:#fff}.badge.occupe{background:#dc3545;color:#fff}.badge.liberation{background:#ffc107;color:#000}.badge.hotel{background:#007bff;color:#fff}
-.code{background:#f0f0f0;padding:6px 10px;border-radius:8px;display:inline-block;font-weight:bold;letter-spacing:1px;margin:6px 0}
-.wa{display:block;text-align:center;background:#25D366;color:#fff;padding:14px;border-radius:12px;font-weight:bold;text-decoration:none;margin-top:12px;font-size:16px}.wa2{background:#111}
-input,textarea,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}.btn{width:100%;padding:13px;background:#111;color:#fff;border:none;border-radius:12px;margin-top:10px;font-weight:bold;cursor:pointer}.btn-gps{background:#007bff}.btn-reset{background:#888;margin-top:6px}
-.comment{border-bottom:1px solid #eee;padding:8px 0}.close{float:right;font-size:28px;line-height:20px;border:none;background:none;cursor:pointer}.protect{background:#fff3cd;padding:10px;border-radius:10px;font-size:13px;margin:10px 0}.agentBox{background:#eef6ff;padding:10px;border-radius:10px;margin:8px 0;font-size:14px}.details{background:#f8f9fa;padding:12px;border-radius:12px;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}.details div{background:#fff;padding:8px;border-radius:8px;border:1px solid #eee}.coordBox{background:#e8f5e9;padding:10px;border-radius:10px;font-size:13px;margin:6px 0;display:none}label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
-
-/* ===== HOUSI JOYEUX - PLEIN DE PERSONNALITES ===== */
-#housi{position:fixed;bottom:150px;left:8px;z-index:1500;display:flex;gap:8px;align-items:flex-end;max-width:92%}
-#housi.hidden{opacity:0;pointer-events:none}
-#housiFace{width:68px;height:68px;min-width:68px;background:#FFD93D;border:3px solid #111;border-radius:50%;position:relative;cursor:pointer;box-shadow:0 5px 12px #0003;display:flex;align-items:center;justify-content:center;animation:housiBounce 2s infinite}
-@keyframes housiBounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
-#housiEmoji{font-size:44px;line-height:1;transition:transform 0.15s}
-#housiFace.parle #housiEmoji{animation:parleEmoji 0.28s infinite}
-@keyframes parleEmoji{0%{transform:scale(1)}25%{transform:scale(1.12) translateY(-2px)}50%{transform:scale(0.95)}75%{transform:scale(1.15)}100%{transform:scale(1)}}
-#housiAccessoire{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:24px;display:none}
-#housiFace.chapeau #housiAccessoire{display:block}
-#housiMain{position:absolute;top:-6px;right:-10px;font-size:22px;display:none}
-#housiFace.coucou #housiMain{display:block;animation:wave 0.7s infinite}
-@keyframes wave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(35deg)}}
-#housiBulle{background:#fff;border:2px solid #111;border-radius:16px 16px 16px 4px;padding:9px 11px;font-size:13px;font-weight:bold;box-shadow:0 4px 12px #0003;max-width:200px;line-height:1.35;min-height:40px}
-</style>
-</head>
-<body>
-<div id="map"></div>
-<div class="top">
-<div class="logo"><div class="logo-sticker">🎉 NOUVEAU !</div><div class="logo-titre">🏠 My Houseli</div><div class="logo-sub">MAISONS & HÔTELS • LUBUMBASHI • LIKASI • KOLWEZI</div></div>
-<div class="search"><input id="recherche" placeholder="Rechercher maison, hôtel, quartier, code..." onkeydown="if(event.key==='Enter') rechercher()"><button onclick="rechercher()">Chercher</button></div>
-<div class="villes"><button onclick="allerVille(-11.6609,27.4794,13,this)" class="active">Lubumbashi</button><button onclick="allerVille(-10.9833,26.7333,13,this)">Likasi</button><button onclick="allerVille(-10.7167,25.4667,13,this)">Kolwezi</button></div>
-<div class="filtres"><button class="tout active" onclick="filtrer('tout',this)">Toutes</button><button class="vert" onclick="filtrer('maison',this)">🏠 Maisons</button><button class="bleu" onclick="filtrer('hotel',this)">💙 Hôtels</button><button class="vert" onclick="filtrer('libre',this)">Libre</button><button class="jaune" onclick="filtrer('liberation',this)">Liberation</button></div>
-<div class="fonds"><button id="btnCarte" class="active" onclick="changerFond('carte')">🗺️ Carte</button><button id="btnSat" onclick="changerFond('sat')">🛰️ Satellite</button></div>
-</div>
-<button class="ajout" onclick="ouvrirProposer()">+ Proposer maison / hôtel</button>
-<button class="gpsBtn" onclick="localiserMoi()">📍 Moi - Proche</button>
-<button class="adminBtn" onclick="demanderCodeAdmin()">🔒 Admin</button>
-
-<!-- HOUSI JOYEUX -->
-<div id="housi">
-  <div id="housiFace" onclick="housiCoucou()">
-    <div id="housiAccessoire">🎩</div>
-    <div id="housiEmoji">😃</div>
-    <div id="housiMain">👋</div>
-  </div>
-  <div id="housiBulle">Salut ! Moi c'est Housi !</div>
-</div>
-
-<div id="modalMaison" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button class="close" onclick="fermer()">×</button><h2 id="mTitre"></h2><div id="mBadge"></div><div><span class="code" id="mCode"></span></div><p id="mVille" style="font-weight:bold;margin:4px 0"></p><p id="mPrix" style="font-size:18px;font-weight:bold"></p><div id="mDetails" class="details"></div><p id="mDesc"></p><div id="mAgent" class="agentBox"></div><div style="font-weight:bold;margin-top:10px">📸 Photos (5 max)</div><div id="mPhotos" class="galerie"></div><div class="protect">🔒 Position exacte cachée. Contact unique : 084 27 28 132.</div><a id="mWhats" class="wa" target="_blank">💬 Je veux visiter / réserver sur WhatsApp</a><a class="wa wa2" href="https://wa.me/243842728132" target="_blank">📞 Appeler : 084 27 28 132</a><h3 style="margin-top:16px">Commentaires</h3><div id="mCommentaires"></div><input id="nomCom" placeholder="Ton nom"><textarea id="txtCom" placeholder="Ecris un commentaire..."></textarea><button class="btn" onclick="ajouterCommentaire()">Publier commentaire</button></div></div>
-<div id="modalProposer" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button class="close" onclick="fermer()">×</button><h2>Proposer maison / hôtel</h2><input id="pNom" placeholder="Ton nom"><select id="pType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select><input id="pTitre" placeholder="Titre"><select id="pVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select><input id="pQuartier" placeholder="Quartier"><select id="pStatut"><option value="libre">✅ Libre</option><option value="occupe">🔴 Occupe</option><option value="liberation">🟡 En liberation</option></select><input id="pPrix" placeholder="Prix"><input id="pPieces" placeholder="Pièces"><input id="pChambres" placeholder="Chambres"><select id="pElec"><option value="Oui">💡 Electricité : Oui</option><option value="Non">💡 Electricité : Non</option></select><select id="pEau"><option value="Oui">💧 Eau : Oui</option><option value="Non">💧 Eau : Non</option></select><select id="pRobinet"><option value="Oui">🚰 Robinet : Oui</option><option value="Non">🚰 Robinet : Non</option></select><select id="pToilette"><option value="Dedans">🚽 Toilette : Dedans</option><option value="Dehors">🚽 Toilette : Dehors</option></select><input id="pAgent" placeholder="Gérant"><textarea id="pDesc" placeholder="Description..."></textarea><button class="btn" style="background:#25D366" onclick="envoyerProposition()">📩 Envoyer à l'admin</button></div></div>
-<div id="modalAdmin" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button class="close" onclick="fermer()">×</button><h2>🔒 Admin</h2><button class="btn btn-gps" onclick="prendrePositionGPS()">📍 Prendre ma position GPS</button><div id="coordBox" class="coordBox"></div><label>Type</label><select id="aType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select><label>Titre</label><input id="aTitre"><label>Ville</label><select id="aVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select><label>Quartier</label><input id="aQuartier"><label>Statut</label><select id="aStatut"><option value="libre">✅ Libre</option><option value="occupe">🔴 Occupe</option><option value="liberation">🟡 En liberation</option></select><label>Prix</label><input id="aPrix"><label>Pièces</label><input id="aPieces" type="number"><label>Chambres</label><input id="aChambres" type="number"><label>Electricité</label><select id="aElec"><option>Oui</option><option>Non</option></select><label>Eau</label><select id="a
+.code{background:#f0f0f0;padding:6px 10px;border-radius:8px;display:inline-block;font-weight:bold;margin:6px 0}
+.wa{display:block;text-align:center;background:#25D366;color:#fff;padding:14px;border-radius:12px;font-weight:bold;text-decoration:none;margin-top:12px}.wa2{background:#111}
+input,textarea,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}.btn{width:
