@@ -15,6 +15,10 @@ html,body{height:100%;width:100%;overflow:hidden;background:#cfd8dc}
 .logo-titre{font-size:19px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 #D4AF37}
 .logo-sub{font-size:9px;letter-spacing:1.6px;color:#D4AF37;font-weight:bold;margin-top:1px}
 .logo-sticker{position:absolute;top:-8px;right:-4px;background:#FFD700;color:#111;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:900;transform:rotate(12deg);box-shadow:2px 2px 0 #000}
+/* NOUVEAU HAUT : LOGO A GAUCHE + BOUTONS A DROITE - SEUL CHANGEMENT */
+.header-flex{display:flex;gap:8px;align-items:flex-start}
+.logo-img{width:118px;min-width:118px;height:auto;object-fit:contain;display:block;border-radius:12px;background:#0A1A4A;border:1px solid #2A4AA0;box-shadow:3px 3px 0 #D4AF37}
+.header-right{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .search{background:#fff;padding:5px 6px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;gap:6px}
 .search input{flex:1;border:none;outline:none;font-size:14px;padding:4px 6px;background:transparent;color:#111}
 .search button{background:#111;color:#fff;border:none;padding:7px 12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px}
@@ -88,11 +92,16 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 <div id="map"></div>
 <div id="sync">⏳ Chargement Firebase...</div>
 <div class="top">
-  <div class="logo" style="padding:10px 15px;background:#0A1931;display:flex;justify-content:center;border-radius:12px"><img src="house.jpg" style="width:100%;max-width:420px;height:auto;max-height:160px;object-fit:contain;display:block;margin:auto"></div>
-  <div class="search"><input id="recherche" placeholder="Rechercher maison, hôtel, quartier, code..." onkeydown="if(event.key==='Enter') rechercher()"><button type="button" onclick="rechercher()">Chercher</button></div>
-  <div class="villes"><button type="button" class="active" onclick="allerVille(-11.6609,27.4794,13,this,'Lubumbashi')">Lubumbashi</button><button type="button" onclick="allerVille(-10.9833,26.7333,13,this,'Likasi')">Likasi</button><button type="button" onclick="allerVille(-10.7167,25.4667,13,this,'Kolwezi')">Kolwezi</button></div>
-  <div class="filtres"><button type="button" class="tout active" onclick="filtrer('tout',this)">Toutes</button><button type="button" class="vert" onclick="filtrer('maison',this)">🏠 Maisons</button><button type="button" class="bleu" onclick="filtrer('hotel',this)">💙 Hôtels</button><button type="button" class="vert" onclick="filtrer('libre',this)">Libre</button><button type="button" class="jaune" onclick="filtrer('liberation',this)">Liberation</button></div>
-  <div class="fonds"><button type="button" id="btnCarte" class="active" onclick="changerFond('carte')">🗺️ Carte</button><button type="button" id="btnSat" onclick="changerFond('sat')">🛰️ Satellite</button></div>
+  <!-- SEUL CHANGEMENT : LOGO A GAUCHE + BOUTONS A DROITE -->
+  <div class="header-flex">
+    <img src="house.jpg" class="logo-img" alt="MYHOUSELI">
+    <div class="header-right">
+      <div class="search"><input id="recherche" placeholder="Rechercher maison, hôtel, quartier, code..." onkeydown="if(event.key==='Enter') rechercher()"><button type="button" onclick="rechercher()">Chercher</button></div>
+      <div class="villes"><button type="button" class="active" onclick="allerVille(-11.6609,27.4794,13,this,'Lubumbashi')">Lubumbashi</button><button type="button" onclick="allerVille(-10.9833,26.7333,13,this,'Likasi')">Likasi</button><button type="button" onclick="allerVille(-10.7167,25.4667,13,this,'Kolwezi')">Kolwezi</button></div>
+      <div class="filtres"><button type="button" class="tout active" onclick="filtrer('tout',this)">Toutes</button><button type="button" class="vert" onclick="filtrer('maison',this)">🏠 Maisons</button><button type="button" class="bleu" onclick="filtrer('hotel',this)">💙 Hôtels</button><button type="button" class="vert" onclick="filtrer('libre',this)">Libre</button><button type="button" class="jaune" onclick="filtrer('liberation',this)">Liberation</button></div>
+      <div class="fonds"><button type="button" id="btnCarte" class="active" onclick="changerFond('carte')">🗺️ Carte</button><button type="button" id="btnSat" onclick="changerFond('sat')">🛰️ Satellite</button></div>
+    </div>
+  </div>
 </div>
 <button type="button" class="gpsBtn" onclick="localiserMoi()">📍 Moi - Proche</button>
 <button type="button" class="adminBtn" onclick="demanderCodeAdmin()">🔒 Admin</button>
@@ -106,7 +115,7 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
     <circle cx="20" cy="52" r="7" fill="#FFD9A0" stroke="#111" stroke-width="2.5"/>
     <circle cx="80" cy="52" r="7" fill="#FFD9A0" stroke="#111" stroke-width="2.5"/>
     <circle cx="50" cy="48" r="30" fill="#FFD9A0" stroke="#111" stroke-width="2.8"/>
-    <path d="M21,42 C21,20 34,14 50,14 C66,14 79,20 79,42 C72,30 60,26 50,26 C40,26 28,30 21,42 Z" fill="#1C1C1C" stroke="#111" stroke-width="2"/>
+    <path d="M21,42 C21,20 34,14 50,14 C66,14 79,42 C72,30 60,26 50,26 C40,26 28,30 21,42 Z" fill="#1C1C1C" stroke="#111" stroke-width="2"/>
     <g id="housiSourcils"><path id="sourcilG" d="M32,37 Q39,33 44,37" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><path id="sourcilD" d="M56,37 Q61,33 68,37" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/></g>
     <g id="housiYeux"><ellipse id="oeilG" cx="38" cy="46" rx="5" ry="5.5" fill="#fff" stroke="#111" stroke-width="1.8"/><circle cx="39" cy="46.5" r="2.7" fill="#111"/><ellipse id="oeilD" cx="62" cy="46" rx="5" ry="5.5" fill="#fff" stroke="#111" stroke-width="1.8"/><circle cx="61" cy="46.5" r="2.7" fill="#111"/></g>
     <g id="housiLunettes" style="display:none"><rect x="27" y="40" width="20" height="12" rx="4" fill="#111" stroke="#D4AF37" stroke-width="1.5"/><rect x="53" y="40" width="20" height="12" rx="4" fill="#111" stroke="#D4AF37" stroke-width="1.5"/><line x1="47" y1="45" x2="53" y2="45" stroke="#D4AF37" stroke-width="2"/></g>
@@ -169,7 +178,7 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 var MON_WHATSAPP="243842728132";
-var MON_EMAIL_PATRON="mulabapaul8@gmail.com";
+var MON_EMAIL_PATRON="mulabapaul18@gmail.com";
 var PHOTO_MAISON="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=500";
 var PHOTO_HOTEL="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500";
 var firebaseConfig={apiKey:"AIzaSyCqmqVh_eY9Kqe4d-whvb3g-HOlhcpGfhM",authDomain:"my-houseli.firebaseapp.com",projectId:"my-houseli",storageBucket:"my-houseli.firebasestorage.app",messagingSenderId:"21850276955",appId:"1:21850276955:web:60d9016b70f468afa36b7e",measurementId:"G-68MJ7JQTMQ"};
