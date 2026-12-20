@@ -61,16 +61,14 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 .photo-slot{display:flex;align-items:center;gap:10px;border:1.5px dashed #0A1A4A;border-radius:12px;padding:8px;cursor:pointer;background:#f8f9ff}
 .photo-slot img{width:52px;height:52px;object-fit:cover;border-radius:8px;display:none;background:#eee;flex-shrink:0}
 .photo-slot span{font-size:13px;font-weight:bold;color:#0A1A4A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#housi{position:fixed;bottom:112px;left:6px;right:8px;z-index:3500;display:flex;gap:6px;align-items:flex-end;max-width:100%}
+#housi{position:fixed;bottom:112px;left:8px;right:8px;z-index:3500;display:flex;gap:8px;align-items:flex-end;max-width:100%}
 #housi.hidden{display:none!important}
-#housiPerso{width:92px;height:112px;min-width:92px;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));transform-origin:bottom center}
+#housiPerso{width:76px;height:94px;min-width:76px;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));transform-origin:bottom center}
 #housiPerso.parle{animation:housiBounce .32s ease-in-out infinite alternate}
 #housiPerso.idle{animation:housiBreathe 2.8s ease-in-out infinite}
 @keyframes housiBounce{0%{transform:translateY(0) rotate(-1.5deg)}100%{transform:translateY(-4px) rotate(1.5deg)}}
 @keyframes housiBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@keyframes mainCoucou{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
-#housiBras{transform-origin:42px 134px;animation:mainCoucou 2.4s ease-in-out infinite}
-#housiBulle{background:#fff;border:2.5px solid #0A1A4A;border-radius:16px 16px 16px 4px;padding:8px 26px 8px 11px;font-size:12.5px;font-weight:bold;color:#0A1A4A;box-shadow:0 5px 14px rgba(0,0,0,.28);max-width:205px;line-height:1.35;min-height:38px;margin-bottom:22px;position:relative;word-wrap:break-word}
+#housiBulle{background:#fff;border:2.5px solid #0A1A4A;border-radius:16px 16px 16px 4px;padding:8px 26px 8px 11px;font-size:12.5px;font-weight:bold;color:#0A1A4A;box-shadow:0 5px 14px rgba(0,0,0,.28);max-width:205px;line-height:1.35;min-height:38px;margin-bottom:16px;position:relative;word-wrap:break-word}
 #housiBulle.alerte-rouge{border-color:#dc3545;color:#842029;background:#fff5f5}
 #housiBulle.alerte-vert{border-color:#198754;color:#0f5132;background:#f2fbf6}
 #housiBulle.alerte-jaune{border-color:#d39e00;color:#664d03;background:#fffdf2}
@@ -106,93 +104,51 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 <button type="button" class="gpsBtn" onclick="localiserMoi()">📍 Moi - Proche</button>
 <button type="button" class="adminBtn" onclick="demanderCodeAdmin()">🔒 Admin</button>
 <button type="button" class="ajout" onclick="ouvrirProposer()">+ Proposer maison / hôtel</button>
-
-<!-- NOUVEAU HOUSI -->
 <div id="housi">
-  <svg id="housiPerso" class="idle" viewBox="0 0 140 165" onclick="housiCoucou()" xmlns="http://www.w3.org/2000/svg">
-    <!-- Bras gauche qui fait coucou -->
-    <g id="housiBras">
-      <!-- Manche de veste -->
-      <path d="M51,112 L34,132 L21,118" fill="none" stroke="#1f354d" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M51,112 L34,132 L21,118" fill="none" stroke="#221915" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/>
-      <!-- Poignet chemise -->
-      <path d="M25,121 L18,113" stroke="#fff9f0" stroke-width="10" stroke-linecap="round"/>
-      <!-- Main -->
-      <g transform="translate(8,96) rotate(-18)">
-        <path d="M12,18 C10,13 10,8 12,4 C13,1 16,2 16,6 L16,13 L18,3 C19,0 22,1 22,5 L21,13 L24,4 C25,1 28,2 28,6 L26,14 L29,7 C30,5 33,6 32,10 L29,21 C27,27 20,30 14,28 C9,26 7,21 6,16 C5,13 8,11 10,14 L12,18 Z" fill="#f7be86" stroke="#221915" stroke-width="2.6" stroke-linejoin="round"/>
-      </g>
-    </g>
-
-    <!-- Costume / Buste -->
-    <path d="M36,165 C36,134 45,109 62,106 L88,106 C105,109 114,134 114,165 Z" fill="#233b54" stroke="#221915" stroke-width="3"/>
-    <!-- Bras droit -->
-    <path d="M106,116 C115,132 117,150 116,165" fill="none" stroke="#221915" stroke-width="3"/>
-    <!-- Cou -->
-    <rect x="65" y="96" width="20" height="16" rx="4" fill="#f2ab6e" stroke="#221915" stroke-width="2.6"/>
+  <svg id="housiPerso" class="idle" viewBox="0 0 110 136" onclick="housiCoucou()" xmlns="http://www.w3.org/2000/svg">
+    <!-- Buste costume bleu marine -->
+    <path d="M18,134 C18,103 34,95 55,95 C76,95 92,103 92,134 Z" fill="#172c54" stroke="#141414" stroke-width="5.2" stroke-linejoin="round"/>
     <!-- Chemise blanche -->
-    <polygon points="59,105 91,105 75,152" fill="#fffaf2" stroke="#221915" stroke-width="2.4" stroke-linejoin="round"/>
-    <!-- Col de chemise -->
-    <polygon points="62,105 75,115 68,123 57,111" fill="#fffaf2" stroke="#221915" stroke-width="2.2" stroke-linejoin="round"/>
-    <polygon points="88,105 75,115 82,123 93,111" fill="#fffaf2" stroke="#221915" stroke-width="2.2" stroke-linejoin="round"/>
+    <polygon points="41,96 69,96 55,127" fill="#ffffff" stroke="#141414" stroke-width="3.2" stroke-linejoin="round"/>
     <!-- Cravate dorée -->
-    <polygon points="70,113 80,113 78,121 72,121" fill="#cfa03b" stroke="#221915" stroke-width="2"/>
-    <polygon points="72,121 78,121 82,146 75,156 68,146" fill="#d9ab43" stroke="#221915" stroke-width="2" stroke-linejoin="round"/>
-    <!-- Revers de la veste -->
-    <path d="M62,105 L53,114 L60,122 L56,127 L75,155 L75,150" fill="none" stroke="#221915" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M88,105 L97,114 L90,122 L94,127 L75,155" fill="none" stroke="#221915" stroke-width="2.6" stroke-linejoin="round"/>
-    <!-- Pochette & Bouton -->
-    <rect x="88" y="132" width="16" height="4" rx="1.5" fill="#1c3045" stroke="#221915" stroke-width="1.8"/>
-    <circle cx="75" cy="159" r="3" fill="#1c3045" stroke="#221915" stroke-width="1.8"/>
-
-    <!-- Oreille gauche -->
-    <path d="M31,61 C21,59 19,78 32,81" fill="#f7be86" stroke="#221915" stroke-width="2.8" stroke-linecap="round"/>
-    <path d="M29,67 C25,68 25,74 30,75" fill="none" stroke="#b57648" stroke-width="2" stroke-linecap="round"/>
-    <!-- Oreille droite -->
-    <path d="M119,61 C129,59 131,78 118,81" fill="#f7be86" stroke="#221915" stroke-width="2.8" stroke-linecap="round"/>
-    <path d="M121,67 C125,68 125,74 120,75" fill="none" stroke="#b57648" stroke-width="2" stroke-linecap="round"/>
-
-    <!-- Tête / Visage -->
-    <path d="M32,58 C32,26 50,18 75,18 C100,18 118,26 118,58 C118,88 101,105 75,105 C49,105 32,88 32,58 Z" fill="#f7be86" stroke="#221915" stroke-width="3"/>
-    <!-- Ombre menton -->
-    <path d="M68,94 Q75,97 82,94" fill="none" stroke="#de9d68" stroke-width="2.5" stroke-linecap="round"/>
-
-    <!-- Cheveux -->
-    <path d="M32,64 C28,36 42,14 75,14 C108,14 122,36 118,64 C115,50 112,38 105,34 C94,31 62,30 46,35 C38,38 35,50 32,64 Z" fill="#231f1e" stroke="#221915" stroke-width="2.6" stroke-linejoin="round"/>
-    <!-- Reflet discret cheveux -->
-    <path d="M46,26 C56,21 68,20 76,22" fill="none" stroke="#3f3937" stroke-width="2.5" stroke-linecap="round"/>
-
+    <polygon points="50,99 60,99 58,107 52,107" fill="#d9aa2b" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>
+    <polygon points="52,107 58,107 60,127 55,134 50,127" fill="#d9aa2b" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>
+    <!-- Cou -->
+    <rect x="47" y="84" width="16" height="15" rx="5" fill="#f9d8a5" stroke="#141414" stroke-width="4.5"/>
+    <!-- Oreilles rondes -->
+    <circle cx="17" cy="56" r="10.5" fill="#f9d8a5" stroke="#141414" stroke-width="5"/>
+    <circle cx="93" cy="56" r="10.5" fill="#f9d8a5" stroke="#141414" stroke-width="5"/>
+    <!-- Tête -->
+    <circle cx="55" cy="53" r="35" fill="#f9d8a5" stroke="#141414" stroke-width="5.5"/>
+    <!-- Cheveux courts noirs -->
+    <path d="M20,54 C20,23 36,16 55,16 C74,16 90,23 90,54 C84,38 71,33 55,33 C39,33 26,38 20,54 Z" fill="#171717" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/>
     <!-- Sourcils -->
     <g id="housiSourcils">
-      <path id="sourcilG" d="M47,48 Q56,41 65,47" fill="none" stroke="#221915" stroke-width="3.6" stroke-linecap="round"/>
-      <path id="sourcilD" d="M85,47 Q94,41 103,48" fill="none" stroke="#221915" stroke-width="3.6" stroke-linecap="round"/>
+      <path id="sourcilG" d="M32,42 Q40,36 48,42" fill="none" stroke="#141414" stroke-width="4.6" stroke-linecap="round"/>
+      <path id="sourcilD" d="M62,42 Q70,36 78,42" fill="none" stroke="#141414" stroke-width="4.6" stroke-linecap="round"/>
     </g>
-
     <!-- Yeux -->
     <g id="housiYeux">
-      <ellipse id="oeilG" cx="56" cy="61" rx="8.5" ry="9" fill="#ffffff" stroke="#221915" stroke-width="2.4"/>
-      <circle cx="58" cy="62" r="4.6" fill="#221915"/>
-      <circle cx="59.5" cy="59.8" r="1.7" fill="#ffffff"/>
-      <ellipse id="oeilD" cx="94" cy="61" rx="8.5" ry="9" fill="#ffffff" stroke="#221915" stroke-width="2.4"/>
-      <circle cx="92" cy="62" r="4.6" fill="#221915"/>
-      <circle cx="93.5" cy="59.8" r="1.7" fill="#ffffff"/>
+      <ellipse id="oeilG" cx="40" cy="53" rx="7" ry="7.8" fill="#ffffff" stroke="#141414" stroke-width="4.2"/>
+      <circle cx="40.5" cy="53.5" r="3.2" fill="#141414"/>
+      <circle cx="42.2" cy="51.5" r="1.2" fill="#ffffff"/>
+      <ellipse id="oeilD" cx="70" cy="53" rx="7" ry="7.8" fill="#ffffff" stroke="#141414" stroke-width="4.2"/>
+      <circle cx="69.5" cy="53.5" r="3.2" fill="#141414"/>
+      <circle cx="71.2" cy="51.5" r="1.2" fill="#ffffff"/>
     </g>
-
-    <!-- Lunettes VIP (affichées en mode cool) -->
+    <!-- Lunettes VIP -->
     <g id="housiLunettes" style="display:none">
-      <rect x="43" y="53" width="26" height="16" rx="5" fill="#111" stroke="#d9ab43" stroke-width="2"/>
-      <rect x="81" y="53" width="26" height="16" rx="5" fill="#111" stroke="#d9ab43" stroke-width="2"/>
-      <line x1="69" y1="60" x2="81" y2="60" stroke="#d9ab43" stroke-width="2.5"/>
+      <rect x="29" y="46" width="22" height="14" rx="4" fill="#111" stroke="#D4AF37" stroke-width="2.2"/>
+      <rect x="59" y="46" width="22" height="14" rx="4" fill="#111" stroke="#D4AF37" stroke-width="2.2"/>
+      <line x1="51" y1="53" x2="59" y2="53" stroke="#D4AF37" stroke-width="2.8"/>
     </g>
-
-    <!-- Nez -->
-    <path d="M77,70 C72,68 70,74 75,75" fill="none" stroke="#221915" stroke-width="2.4" stroke-linecap="round"/>
-
+    <!-- Petit nez en V -->
+    <path d="M51,60 L55,65 L59,60" fill="none" stroke="#b98a58" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
     <!-- Bouche -->
-    <path id="boucheForme" d="M58,81 Q75,93 92,81" fill="none" stroke="#221915" stroke-width="3" stroke-linecap="round"/>
+    <path id="boucheForme" d="M40,72 Q55,83 70,72" fill="none" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>
   </svg>
   <div id="housiBulle"><button type="button" id="housiClose" onclick="cacherHousi()">×</button><span id="housiTexte">Salut ! Moi c'est Housi !</span></div>
 </div>
-
 <div id="modalMaison" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button type="button" class="close" onclick="fermer()">×</button><h2 id="mTitre"></h2><div id="mBadge"></div><div><span class="code" id="mCode"></span></div><p id="mVille" style="font-weight:bold;margin:4px 0"></p><p id="mPrix" style="font-size:18px;font-weight:bold"></p><button type="button" id="btnVoirLibres" class="btn-vert-rapide" style="display:none" onclick="voirMaisonsVertes()">🟢 Voir les maisons libres (en vert)</button><div id="mDetails" class="details"></div><p id="mDesc"></p><div id="mAgent" class="agentBox"></div><div style="font-weight:bold;margin-top:10px">📸 Photos (5 max)</div><div id="mPhotos" class="galerie"></div><div class="protect">🔒 Position exacte cachée. Contact unique : 084 27 28 132. Ne payez jamais à un autre numéro.</div><a id="mWhats" class="wa" target="_blank" rel="noopener">💬 Je veux visiter / réserver sur WhatsApp</a><a class="wa wa2" href="https://wa.me/243842728132?text=Bonjour%20My%20Houseli" target="_blank" rel="noopener">📞 Appeler : 084 27 28 132</a><h3 style="margin-top:16px">Commentaires</h3><div id="mCommentaires"></div><input id="nomCom" placeholder="Ton nom"><textarea id="txtCom" placeholder="Ecris un commentaire..."></textarea><button type="button" class="btn" onclick="ajouterCommentaire()">Publier commentaire</button></div></div>
 <div id="modalProposer" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button type="button" class="close" onclick="fermer()">×</button><h2>Proposer maison / hôtel</h2><input id="pNom" placeholder="Ton nom ex: Jean"><select id="pType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select><input id="pTitre" placeholder="Titre ex: Villa Bel Air"><select id="pVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select><input id="pQuartier" placeholder="Quartier ex: Bel Air"><select id="pStatut"><option value="libre">✅ Libre / Disponible</option><option value="occupe">🔴 Occupe / Complet</option><option value="liberation">🟡 En liberation</option></select><input id="pPrix" placeholder="Prix ex: 250$ / mois ou 20$ / nuit"><input id="pPieces" placeholder="Nombre de pièces ex: 5"><input id="pChambres" placeholder="Nombre de chambres ex: 3"><select id="pElec"><option value="Oui">💡 Electricité : Oui</option><option value="Non">💡 Electricité : Non</option></select><select id="pEau"><option value="Oui">💧 Eau : Oui</option><option value="Non">💧 Eau : Non</option></select><select id="pRobinet"><option value="Oui">🚰 Robinet : Oui</option><option value="Non">🚰 Robinet : Non</option></select><select id="pToilette"><option value="Dedans">🚽 Toilette : Dedans</option><option value="Dehors">🚽 Toilette : Dehors</option></select><input id="pAgent" placeholder="Nom du commissionnaire / gérant"><textarea id="pDesc" placeholder="Description..."></textarea><button type="button" class="btn" style="background:#25D366" onclick="envoyerProposition()">📩 Envoyer à l'admin</button></div></div>
 <div id="modalAdmin" class="modal" onclick="if(event.target===this) fermer()">
@@ -277,34 +233,16 @@ function changerFond(type){if(type==="sat"){if(map.hasLayer(coucheCarte))map.rem
 function positionFloue(m){var seed=((Number(m.id)||1)*7919)%100;return [Number(m.lat)+((seed%7)-3)*0.0006,Number(m.lng)+((seed%5)-2)*0.0006];}
 var markers=[],tempMarker=null,maisonOuverte=null,filtreActuel="tout",monMarker=null,cercles=[];
 var housiTimer=null;
-var boucheShapes={
-  sourire:"M58,81 Q75,93 92,81",
-  ouvertPetit:"M63,83 Q75,91 87,83 Q75,80 63,83 Z",
-  ouvertGrand:"M60,80 Q75,98 90,80 Q75,82 60,80 Z",
-  o:"M68,85 A7,6.5 0 1,0 82,85 A7,6.5 0 1,0 68,85 Z",
-  plat:"M62,85 L88,85",
-  triste:"M60,90 Q75,80 90,90"
-};
+var boucheShapes={sourire:"M40,72 Q55,83 70,72",ouvertPetit:"M45,73 Q55,80 65,73 Q55,70 45,73 Z",ouvertGrand:"M43,71 Q55,87 67,71 Q55,73 43,71 Z",o:"M49,75 A6,5.5 0 1,0 61,75 A6,5.5 0 1,0 49,75 Z",plat:"M44,75 L66,75",triste:"M43,79 Q55,70 67,79"};
 var REPLIQUES={tout:["Tout est sur la table ! Vert = libre, jaune = bientôt, bleu = hôtel."],maison:["Super ! Focus sur les maisons, je te garde les meilleures."],hotel:["Classe ! Les hôtels bleus sont prêts pour ta nuit."],libre:["Super ! En vert, c'est libre et prêt à visiter !"],liberation:["Bien vu ! En jaune, ça se libère bientôt !"]};
 function pickReplique(l){return l[Math.floor(Math.random()*l.length)];}
-function setBouche(etat,rempli){var b=document.getElementById("boucheForme");if(!b)return;b.setAttribute("d",boucheShapes[etat]||boucheShapes.sourire);b.setAttribute("fill",rempli?"#8B1E24":"none");b.setAttribute("stroke-width",rempli?"2.2":"3");}
-function setHumeur(humeur){
-  var lun=document.getElementById("housiLunettes");
-  var yeux=document.getElementById("housiYeux");
-  var sg=document.getElementById("sourcilG");
-  var sd=document.getElementById("sourcilD");
-  if(!lun||!yeux||!sg||!sd)return;
-  lun.style.display=humeur==="cool"?"block":"none";
-  yeux.style.display=humeur==="cool"?"none":"block";
-  if(humeur==="desole"){sg.setAttribute("d","M47,51 Q56,47 65,44");sd.setAttribute("d","M85,44 Q94,47 103,51");}
-  else if(humeur==="malin"){sg.setAttribute("d","M47,45 Q56,42 65,48");sd.setAttribute("d","M85,48 Q94,39 103,44");}
-  else{sg.setAttribute("d","M47,48 Q56,41 65,47");sd.setAttribute("d","M85,47 Q94,41 103,48");}
-}
+function setBouche(etat,rempli){var b=document.getElementById("boucheForme");if(!b)return;b.setAttribute("d",boucheShapes[etat]||boucheShapes.sourire);b.setAttribute("fill",rempli?"#8B1E24":"none");b.setAttribute("stroke-width",rempli?"2.4":"5.2");}
+function setHumeur(humeur){var lun=document.getElementById("housiLunettes");var yeux=document.getElementById("housiYeux");var sg=document.getElementById("sourcilG");var sd=document.getElementById("sourcilD");if(!lun||!yeux||!sg||!sd)return;lun.style.display=humeur==="cool"?"block":"none";yeux.style.display=humeur==="cool"?"none":"block";if(humeur==="desole"){sg.setAttribute("d","M32,44 Q40,39 48,38");sd.setAttribute("d","M62,38 Q70,39 78,44");}else if(humeur==="malin"){sg.setAttribute("d","M32,40 Q40,37 48,42");sd.setAttribute("d","M62,42 Q70,34 78,39");}else{sg.setAttribute("d","M32,42 Q40,36 48,42");sd.setAttribute("d","M62,42 Q70,36 78,42");}}
 function housiParle(texte,humeur,couleurBulle){var span=document.getElementById("housiTexte");var bulle=document.getElementById("housiBulle");var perso=document.getElementById("housiPerso");if(!span||!perso||!bulle)return;bulle.classList.remove("alerte-rouge","alerte-vert","alerte-jaune","alerte-bleu");if(couleurBulle)bulle.classList.add("alerte-"+couleurBulle);document.getElementById("housi").classList.remove("hidden");setHumeur(humeur||"normal");span.textContent="";perso.classList.remove("idle");perso.classList.add("parle");var i=0;clearInterval(housiTimer);housiTimer=setInterval(function(){var ch=texte.charAt(i).toLowerCase();span.textContent=texte.slice(0,i+1);if(humeur==="desole"&&i>=texte.length-1){setBouche("triste",false);}else if("aàâeéèêiîoôuùû".indexOf(ch)!==-1){setBouche("oôuùû".indexOf(ch)!==-1?"o":"ouvertGrand",true);}else if(" .,!?-".indexOf(ch)!==-1){setBouche(humeur==="desole"?"triste":"sourire",false);}else{setBouche(i%2===0?"ouvertPetit":"plat",i%2===0);}i++;if(i>=texte.length){clearInterval(housiTimer);perso.classList.remove("parle");perso.classList.add("idle");setBouche(humeur==="desole"?"triste":"sourire",false);}},34);}
 function cacherHousi(){clearInterval(housiTimer);document.getElementById("housi").classList.add("hidden");}
 function housiCoucou(){housiParle("Coucou ! Clique sur un bouton vert, jaune ou bleu !","normal","");}
 setTimeout(function(){housiParle("Salut ! Moi c'est Housi ! Prêt à trouver ton toit ?","normal","");},600);
-setInterval(function(){var og=document.getElementById("oeilG"),od=document.getElementById("oeilD");if(!og||!od)return;og.setAttribute("ry","1");od.setAttribute("ry","1");setTimeout(function(){og.setAttribute("ry","9");od.setAttribute("ry","9");},140);},3500);
+setInterval(function(){var og=document.getElementById("oeilG"),od=document.getElementById("oeilD");if(!og||!od)return;og.setAttribute("ry","1");od.setAttribute("ry","1");setTimeout(function(){og.setAttribute("ry","7.8");od.setAttribute("ry","7.8");},140);},3500);
 map.on("click",function(e){if(!document.getElementById("modalAdmin").classList.contains("open"))return;var lat=Number(e.latlng.lat.toFixed(6)),lng=Number(e.latlng.lng.toFixed(6));document.getElementById("aLat").value=lat;document.getElementById("aLng").value=lng;if(tempMarker)map.removeLayer(tempMarker);tempMarker=L.marker([lat,lng]).addTo(map);});
 function icone(m){if(m.type==="hotel")return L.divIcon({className:"",html:"<div style='width:30px;height:30px;background:#007bff;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px'>🏨</div>",iconSize:[30,30],iconAnchor:[15,15]});var c=m.statut==="libre"?"#25D366":m.statut==="occupe"?"#dc3545":"#ffc107";return L.divIcon({className:"",html:"<div style='width:28px;height:28px;background:"+c+";border:3px solid #fff;border-radius:50%'></div>",iconSize:[28,28],iconAnchor:[14,14]});}
 function filtrerOK(m){if(filtreActuel==="tout")return true;if(filtreActuel==="maison")return m.type==="maison";if(filtreActuel==="hotel")return m.type==="hotel";return m.statut===filtreActuel;}
