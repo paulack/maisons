@@ -15,9 +15,6 @@ html,body{height:100%;width:100%;overflow:hidden;background:#cfd8dc}
 .logo-titre{font-size:19px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 #D4AF37}
 .logo-sub{font-size:9px;letter-spacing:1.6px;color:#D4AF37;font-weight:bold;margin-top:1px}
 .logo-sticker{position:absolute;top:-8px;right:-4px;background:#FFD700;color:#111;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:900;transform:rotate(12deg);box-shadow:2px 2px 0 #000}
-.header-flex{display:flex;gap:8px;align-items:flex-start}
-.logo-img{width:118px;min-width:118px;height:auto;object-fit:contain;display:block;border-radius:12px;background:#0A1A4A;border:1px solid #2A4AA0;box-shadow:3px 3px 0 #D4AF37}
-.header-right{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .search{background:#fff;padding:5px 6px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;gap:6px}
 .search input{flex:1;border:none;outline:none;font-size:14px;padding:4px 6px;background:transparent;color:#111}
 .search button{background:#111;color:#fff;border:none;padding:7px 12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px}
@@ -61,14 +58,14 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 .photo-slot{display:flex;align-items:center;gap:10px;border:1.5px dashed #0A1A4A;border-radius:12px;padding:8px;cursor:pointer;background:#f8f9ff}
 .photo-slot img{width:52px;height:52px;object-fit:cover;border-radius:8px;display:none;background:#eee;flex-shrink:0}
 .photo-slot span{font-size:13px;font-weight:bold;color:#0A1A4A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#housi{position:fixed;bottom:112px;left:8px;right:8px;z-index:3500;display:flex;gap:8px;align-items:flex-end;max-width:100%}
+#housi{position:fixed;bottom:112px;left:8px;z-index:3500;display:flex;gap:8px;align-items:flex-end;max-width:94%}
 #housi.hidden{display:none!important}
 #housiPerso{width:76px;height:94px;min-width:76px;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));transform-origin:bottom center}
 #housiPerso.parle{animation:housiBounce .32s ease-in-out infinite alternate}
 #housiPerso.idle{animation:housiBreathe 2.8s ease-in-out infinite}
 @keyframes housiBounce{0%{transform:translateY(0) rotate(-1.5deg)}100%{transform:translateY(-4px) rotate(1.5deg)}}
 @keyframes housiBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-#housiBulle{background:#fff;border:2.5px solid #0A1A4A;border-radius:16px 16px 16px 4px;padding:8px 26px 8px 11px;font-size:12.5px;font-weight:bold;color:#0A1A4A;box-shadow:0 5px 14px rgba(0,0,0,.28);max-width:205px;line-height:1.35;min-height:38px;margin-bottom:16px;position:relative;word-wrap:break-word}
+#housiBulle{background:#fff;border:2.5px solid #0A1A4A;border-radius:16px 16px 16px 4px;padding:8px 26px 8px 11px;font-size:12.5px;font-weight:bold;color:#0A1A4A;box-shadow:0 5px 14px rgba(0,0,0,.28);max-width:225px;line-height:1.35;min-height:38px;margin-bottom:16px;position:relative}
 #housiBulle.alerte-rouge{border-color:#dc3545;color:#842029;background:#fff5f5}
 #housiBulle.alerte-vert{border-color:#198754;color:#0f5132;background:#f2fbf6}
 #housiBulle.alerte-jaune{border-color:#d39e00;color:#664d03;background:#fffdf2}
@@ -85,49 +82,37 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 .btn-edit{background:#ffc107;color:#111}
 .btn-del{background:#dc3545;color:#fff}
 .mode-edit{background:#fff3cd;border:2px solid #ffc107;border-radius:12px;padding:10px;margin:10px 0;display:none;font-weight:bold;font-size:13px}
+.admin-login{background:#f0f7ff;border:2px solid #0A1A4A;border-radius:12px;padding:12px;margin:10px 0}
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div id="sync">⏳ Chargement Firebase...</div>
 <div class="top">
-  <div class="header-flex">
-    <img src="house.jpg" class="logo-img" alt="MYHOUSELI">
-    <div class="header-right">
-      <div class="search"><input id="recherche" placeholder="Rechercher maison, hôtel, quartier, code..." onkeydown="if(event.key==='Enter') rechercher()"><button type="button" onclick="rechercher()">Chercher</button></div>
-      <div class="villes"><button type="button" class="active" onclick="allerVille(-11.6609,27.4794,13,this,'Lubumbashi')">Lubumbashi</button><button type="button" onclick="allerVille(-10.9833,26.7333,13,this,'Likasi')">Likasi</button><button type="button" onclick="allerVille(-10.7167,25.4667,13,this,'Kolwezi')">Kolwezi</button></div>
-      <div class="filtres"><button type="button" class="tout active" onclick="filtrer('tout',this)">Toutes</button><button type="button" class="vert" onclick="filtrer('maison',this)">🏠 Maisons</button><button type="button" class="bleu" onclick="filtrer('hotel',this)">💙 Hôtels</button><button type="button" class="vert" onclick="filtrer('libre',this)">Libre</button><button type="button" class="jaune" onclick="filtrer('liberation',this)">Liberation</button></div>
-      <div class="fonds"><button type="button" id="btnCarte" class="active" onclick="changerFond('carte')">🗺️ Carte</button><button type="button" id="btnSat" onclick="changerFond('sat')">🛰️ Satellite</button></div>
-    </div>
-  </div>
+  <div class="logo"><div class="logo-sticker">🎉 NOUVEAU !</div><div class="logo-titre">🏠 My Houseli</div><div class="logo-sub">MAISONS &amp; HÔTELS • LUBUMBASHI • LIKASI • KOLWEZI</div></div>
+  <div class="search"><input id="recherche" placeholder="Rechercher maison, hôtel, quartier, code..." onkeydown="if(event.key==='Enter') rechercher()"><button type="button" onclick="rechercher()">Chercher</button></div>
+  <div class="villes"><button type="button" class="active" onclick="allerVille(-11.6609,27.4794,13,this,'Lubumbashi')">Lubumbashi</button><button type="button" onclick="allerVille(-10.9833,26.7333,13,this,'Likasi')">Likasi</button><button type="button" onclick="allerVille(-10.7167,25.4667,13,this,'Kolwezi')">Kolwezi</button></div>
+  <div class="filtres"><button type="button" class="tout active" onclick="filtrer('tout',this)">Toutes</button><button type="button" class="vert" onclick="filtrer('maison',this)">🏠 Maisons</button><button type="button" class="bleu" onclick="filtrer('hotel',this)">💙 Hôtels</button><button type="button" class="vert" onclick="filtrer('libre',this)">Libre</button><button type="button" class="jaune" onclick="filtrer('liberation',this)">Liberation</button></div>
+  <div class="fonds"><button type="button" id="btnCarte" class="active" onclick="changerFond('carte')">🗺️ Carte</button><button type="button" id="btnSat" onclick="changerFond('sat')">🛰️ Satellite</button></div>
 </div>
 <button type="button" class="gpsBtn" onclick="localiserMoi()">📍 Moi - Proche</button>
 <button type="button" class="adminBtn" onclick="demanderCodeAdmin()">🔒 Admin</button>
 <button type="button" class="ajout" onclick="ouvrirProposer()">+ Proposer maison / hôtel</button>
 <div id="housi">
   <svg id="housiPerso" class="idle" viewBox="0 0 110 136" onclick="housiCoucou()" xmlns="http://www.w3.org/2000/svg">
-    <!-- Buste costume bleu marine -->
     <path d="M18,134 C18,103 34,95 55,95 C76,95 92,103 92,134 Z" fill="#172c54" stroke="#141414" stroke-width="5.2" stroke-linejoin="round"/>
-    <!-- Chemise blanche -->
     <polygon points="41,96 69,96 55,127" fill="#ffffff" stroke="#141414" stroke-width="3.2" stroke-linejoin="round"/>
-    <!-- Cravate dorée -->
     <polygon points="50,99 60,99 58,107 52,107" fill="#d9aa2b" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>
     <polygon points="52,107 58,107 60,127 55,134 50,127" fill="#d9aa2b" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>
-    <!-- Cou -->
     <rect x="47" y="84" width="16" height="15" rx="5" fill="#f9d8a5" stroke="#141414" stroke-width="4.5"/>
-    <!-- Oreilles rondes -->
     <circle cx="17" cy="56" r="10.5" fill="#f9d8a5" stroke="#141414" stroke-width="5"/>
     <circle cx="93" cy="56" r="10.5" fill="#f9d8a5" stroke="#141414" stroke-width="5"/>
-    <!-- Tête -->
     <circle cx="55" cy="53" r="35" fill="#f9d8a5" stroke="#141414" stroke-width="5.5"/>
-    <!-- Cheveux courts noirs -->
     <path d="M20,54 C20,23 36,16 55,16 C74,16 90,23 90,54 C84,38 71,33 55,33 C39,33 26,38 20,54 Z" fill="#171717" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/>
-    <!-- Sourcils -->
     <g id="housiSourcils">
       <path id="sourcilG" d="M32,42 Q40,36 48,42" fill="none" stroke="#141414" stroke-width="4.6" stroke-linecap="round"/>
       <path id="sourcilD" d="M62,42 Q70,36 78,42" fill="none" stroke="#141414" stroke-width="4.6" stroke-linecap="round"/>
     </g>
-    <!-- Yeux -->
     <g id="housiYeux">
       <ellipse id="oeilG" cx="40" cy="53" rx="7" ry="7.8" fill="#ffffff" stroke="#141414" stroke-width="4.2"/>
       <circle cx="40.5" cy="53.5" r="3.2" fill="#141414"/>
@@ -136,65 +121,73 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
       <circle cx="69.5" cy="53.5" r="3.2" fill="#141414"/>
       <circle cx="71.2" cy="51.5" r="1.2" fill="#ffffff"/>
     </g>
-    <!-- Lunettes VIP -->
     <g id="housiLunettes" style="display:none">
       <rect x="29" y="46" width="22" height="14" rx="4" fill="#111" stroke="#D4AF37" stroke-width="2.2"/>
       <rect x="59" y="46" width="22" height="14" rx="4" fill="#111" stroke="#D4AF37" stroke-width="2.2"/>
       <line x1="51" y1="53" x2="59" y2="53" stroke="#D4AF37" stroke-width="2.8"/>
     </g>
-    <!-- Petit nez en V -->
     <path d="M51,60 L55,65 L59,60" fill="none" stroke="#b98a58" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Bouche -->
     <path id="boucheForme" d="M40,72 Q55,83 70,72" fill="none" stroke="#141414" stroke-width="5.2" stroke-linecap="round"/>
   </svg>
   <div id="housiBulle"><button type="button" id="housiClose" onclick="cacherHousi()">×</button><span id="housiTexte">Salut ! Moi c'est Housi !</span></div>
 </div>
 <div id="modalMaison" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button type="button" class="close" onclick="fermer()">×</button><h2 id="mTitre"></h2><div id="mBadge"></div><div><span class="code" id="mCode"></span></div><p id="mVille" style="font-weight:bold;margin:4px 0"></p><p id="mPrix" style="font-size:18px;font-weight:bold"></p><button type="button" id="btnVoirLibres" class="btn-vert-rapide" style="display:none" onclick="voirMaisonsVertes()">🟢 Voir les maisons libres (en vert)</button><div id="mDetails" class="details"></div><p id="mDesc"></p><div id="mAgent" class="agentBox"></div><div style="font-weight:bold;margin-top:10px">📸 Photos (5 max)</div><div id="mPhotos" class="galerie"></div><div class="protect">🔒 Position exacte cachée. Contact unique : 084 27 28 132. Ne payez jamais à un autre numéro.</div><a id="mWhats" class="wa" target="_blank" rel="noopener">💬 Je veux visiter / réserver sur WhatsApp</a><a class="wa wa2" href="https://wa.me/243842728132?text=Bonjour%20My%20Houseli" target="_blank" rel="noopener">📞 Appeler : 084 27 28 132</a><h3 style="margin-top:16px">Commentaires</h3><div id="mCommentaires"></div><input id="nomCom" placeholder="Ton nom"><textarea id="txtCom" placeholder="Ecris un commentaire..."></textarea><button type="button" class="btn" onclick="ajouterCommentaire()">Publier commentaire</button></div></div>
 <div id="modalProposer" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button type="button" class="close" onclick="fermer()">×</button><h2>Proposer maison / hôtel</h2><input id="pNom" placeholder="Ton nom ex: Jean"><select id="pType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select><input id="pTitre" placeholder="Titre ex: Villa Bel Air"><select id="pVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select><input id="pQuartier" placeholder="Quartier ex: Bel Air"><select id="pStatut"><option value="libre">✅ Libre / Disponible</option><option value="occupe">🔴 Occupe / Complet</option><option value="liberation">🟡 En liberation</option></select><input id="pPrix" placeholder="Prix ex: 250$ / mois ou 20$ / nuit"><input id="pPieces" placeholder="Nombre de pièces ex: 5"><input id="pChambres" placeholder="Nombre de chambres ex: 3"><select id="pElec"><option value="Oui">💡 Electricité : Oui</option><option value="Non">💡 Electricité : Non</option></select><select id="pEau"><option value="Oui">💧 Eau : Oui</option><option value="Non">💧 Eau : Non</option></select><select id="pRobinet"><option value="Oui">🚰 Robinet : Oui</option><option value="Non">🚰 Robinet : Non</option></select><select id="pToilette"><option value="Dedans">🚽 Toilette : Dedans</option><option value="Dehors">🚽 Toilette : Dehors</option></select><input id="pAgent" placeholder="Nom du commissionnaire / gérant"><textarea id="pDesc" placeholder="Description..."></textarea><button type="button" class="btn" style="background:#25D366" onclick="envoyerProposition()">📩 Envoyer à l'admin</button></div></div>
+
+<!-- MODAL ADMIN SECURISE -->
 <div id="modalAdmin" class="modal" onclick="if(event.target===this) fermer()">
   <div class="box">
     <button type="button" class="close" onclick="fermer()">×</button>
     <h2>🔒 Admin - Patron</h2>
-    <p id="adminEmail" style="font-size:13px;color:#666"></p>
-    <button type="button" class="btn" style="background:#dc3545" onclick="seDeconnecter()">🚪 Se déconnecter (Google redemandera mot de passe)</button>
-    <div class="admin-search">
-      <label style="margin-top:0">🔍 Chercher une maison à modifier / supprimer</label>
-      <input id="aSearch" placeholder="Écris le code : LUB-001, HOT-001, ou titre, ou quartier..." oninput="afficherListeAdmin()">
-      <div style="font-size:12px;color:#666;margin-top:4px">Ex : tape <b>LUB-001</b> → tu vois que cette maison-là → ✏️ Modifier ou 🗑️ Supprimer</div>
+    <div id="adminLoginBox" class="admin-login">
+      <p style="font-weight:bold">Connecte-toi pour gérer les maisons</p>
+      <label>Ton Email Admin</label><input id="aEmail" type="email" placeholder="ton@email.com">
+      <label>Ton Mot de passe Admin</label><input id="aPass" type="password" placeholder="••••••••">
+      <button type="button" class="btn" style="background:#0A1A4A" onclick="connexionAdmin()">✅ Entrer comme Patron</button>
+      <p id="aLoginMsg" style="font-size:13px;color:#dc3545;margin-top:6px"></p>
+      <p style="font-size:12px;color:#666">Ton mot de passe n'est PAS dans ce site. Il est gardé chez Firebase.</p>
     </div>
-    <div id="aListe"></div>
-    <div id="modeEditBox" class="mode-edit">✏️ Tu modifies : <span id="modeEditTitre"></span> <button type="button" onclick="annulerModif()" style="float:right;border:none;background:#111;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer">Annuler modif</button></div>
-    <hr style="margin:12px 0">
-    <h3 id="aFormTitre">➕ Ajouter une nouvelle maison</h3>
-    <button type="button" class="btn btn-gps" onclick="prendrePositionGPS()">📍 Prendre ma position GPS</button>
-    <div id="coordBox" class="coordBox"></div>
-    <input type="hidden" id="aEditId" value="">
-    <label>Type</label><select id="aType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select>
-    <label>Titre</label><input id="aTitre" placeholder="Titre">
-    <label>Ville</label><select id="aVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select>
-    <label>Quartier</label><input id="aQuartier" placeholder="Quartier">
-    <label>Statut</label><select id="aStatut"><option value="libre">✅ Libre</option><option value="occupe">🔴 Occupe</option><option value="liberation">🟡 En liberation</option></select>
-    <label>Prix</label><input id="aPrix" placeholder="250$ / mois ou 20$ / nuit">
-    <label>Pièces</label><input id="aPieces" type="number" placeholder="Ex: 5">
-    <label>Chambres</label><input id="aChambres" type="number" placeholder="Ex: 3">
-    <label>Electricité</label><select id="aElec"><option>Oui</option><option>Non</option></select>
-    <label>Eau</label><select id="aEau"><option>Oui</option><option>Non</option></select>
-    <label>Robinet</label><select id="aRobinet"><option>Oui</option><option>Non</option></select>
-    <label>Toilette</label><select id="aToilette"><option>Dedans</option><option>Dehors</option></select>
-    <label>Latitude</label><input id="aLat" type="number" step="any">
-    <label>Longitude</label><input id="aLng" type="number" step="any">
-    <label>Gérant</label><input id="aAgent" placeholder="Ex: Jean K.">
-    <label>Description</label><textarea id="aDesc"></textarea>
-    <label>📸 Photos (5 max — clique sur une case pour ouvrir ton stockage)</label>
-    <div class="photo-slots">
-      <div class="photo-slot" onclick="document.getElementById('aPhotoFile1').click()"><img id="aPhotoPrev1" src="" alt=""><span id="aPhotoLabel1">➕ Photo 1 (ouvrir stockage)</span><input id="aPhotoFile1" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(1,this)"></div>
-      <div class="photo-slot" onclick="document.getElementById('aPhotoFile2').click()"><img id="aPhotoPrev2" src="" alt=""><span id="aPhotoLabel2">➕ Photo 2 (ouvrir stockage)</span><input id="aPhotoFile2" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(2,this)"></div>
-      <div class="photo-slot" onclick="document.getElementById('aPhotoFile3').click()"><img id="aPhotoPrev3" src="" alt=""><span id="aPhotoLabel3">➕ Photo 3 (ouvrir stockage)</span><input id="aPhotoFile3" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(3,this)"></div>
-      <div class="photo-slot" onclick="document.getElementById('aPhotoFile4').click()"><img id="aPhotoPrev4" src="" alt=""><span id="aPhotoLabel4">➕ Photo 4 (ouvrir stockage)</span><input id="aPhotoFile4" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(4,this)"></div>
-      <div class="photo-slot" onclick="document.getElementById('aPhotoFile5').click()"><img id="aPhotoPrev5" src="" alt=""><span id="aPhotoLabel5">➕ Photo 5 (ouvrir stockage)</span><input id="aPhotoFile5" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(5,this)"></div>
+    <div id="adminContent" style="display:none">
+      <p id="adminWelcome" style="font-weight:bold;color:#198754"></p>
+      <button type="button" class="btn" style="background:#dc3545;margin-top:0" onclick="seDeconnecterAdmin()">🚪 Se déconnecter</button>
+      <div class="admin-search">
+        <label style="margin-top:0">🔍 Chercher une maison à modifier / supprimer</label>
+        <input id="aSearch" placeholder="Écris le code : LUB-001, HOT-001, ou titre, ou quartier..." oninput="afficherListeAdmin()">
+      </div>
+      <div id="aListe"></div>
+      <div id="modeEditBox" class="mode-edit">✏️ Tu modifies : <span id="modeEditTitre"></span> <button type="button" onclick="annulerModif()" style="float:right;border:none;background:#111;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer">Annuler modif</button></div>
+      <hr style="margin:12px 0">
+      <h3 id="aFormTitre">➕ Ajouter une nouvelle maison</h3>
+      <button type="button" class="btn btn-gps" onclick="prendrePositionGPS()">📍 Prendre ma position GPS</button>
+      <div id="coordBox" class="coordBox"></div>
+      <input type="hidden" id="aEditId" value="">
+      <label>Type</label><select id="aType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select>
+      <label>Titre</label><input id="aTitre" placeholder="Titre">
+      <label>Ville</label><select id="aVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select>
+      <label>Quartier</label><input id="aQuartier" placeholder="Quartier">
+      <label>Statut</label><select id="aStatut"><option value="libre">✅ Libre</option><option value="occupe">🔴 Occupe</option><option value="liberation">🟡 En liberation</option></select>
+      <label>Prix</label><input id="aPrix" placeholder="250$ / mois ou 20$ / nuit">
+      <label>Pièces</label><input id="aPieces" type="number" placeholder="Ex: 5">
+      <label>Chambres</label><input id="aChambres" type="number" placeholder="Ex: 3">
+      <label>Electricité</label><select id="aElec"><option>Oui</option><option>Non</option></select>
+      <label>Eau</label><select id="aEau"><option>Oui</option><option>Non</option></select>
+      <label>Robinet</label><select id="aRobinet"><option>Oui</option><option>Non</option></select>
+      <label>Toilette</label><select id="aToilette"><option>Dedans</option><option>Dehors</option></select>
+      <label>Latitude</label><input id="aLat" type="number" step="any">
+      <label>Longitude</label><input id="aLng" type="number" step="any">
+      <label>Gérant</label><input id="aAgent" placeholder="Ex: Jean K.">
+      <label>Description</label><textarea id="aDesc"></textarea>
+      <label>📸 Photos (5 max)</label>
+      <div class="photo-slots">
+        <div class="photo-slot" onclick="document.getElementById('aPhotoFile1').click()"><img id="aPhotoPrev1" src="" alt=""><span id="aPhotoLabel1">➕ Photo 1</span><input id="aPhotoFile1" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(1,this)"></div>
+        <div class="photo-slot" onclick="document.getElementById('aPhotoFile2').click()"><img id="aPhotoPrev2" src="" alt=""><span id="aPhotoLabel2">➕ Photo 2</span><input id="aPhotoFile2" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(2,this)"></div>
+        <div class="photo-slot" onclick="document.getElementById('aPhotoFile3').click()"><img id="aPhotoPrev3" src="" alt=""><span id="aPhotoLabel3">➕ Photo 3</span><input id="aPhotoFile3" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(3,this)"></div>
+        <div class="photo-slot" onclick="document.getElementById('aPhotoFile4').click()"><img id="aPhotoPrev4" src="" alt=""><span id="aPhotoLabel4">➕ Photo 4</span><input id="aPhotoFile4" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(4,this)"></div>
+        <div class="photo-slot" onclick="document.getElementById('aPhotoFile5').click()"><img id="aPhotoPrev5" src="" alt=""><span id="aPhotoLabel5">➕ Photo 5</span><input id="aPhotoFile5" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(5,this)"></div>
+      </div>
+      <button type="button" id="btnPublier" class="btn" style="background:#25D366" onclick="sauvegarderMaison()">✅ Publier pour tout le monde</button>
+      <button type="button" class="btn btn-reset" onclick="reinitialiserDonnees()">Reinitialiser</button>
     </div>
-    <button type="button" id="btnPublier" class="btn" style="background:#25D366" onclick="sauvegarderMaison()">✅ Publier pour tout le monde</button>
-    <button type="button" class="btn btn-reset" onclick="reinitialiserDonnees()">Reinitialiser</button>
   </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -203,7 +196,6 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 var MON_WHATSAPP="243842728132";
-var MON_EMAIL_PATRON="mulabapaul8@gmail.com";
 var PHOTO_MAISON="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=500";
 var PHOTO_HOTEL="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500";
 var firebaseConfig={apiKey:"AIzaSyCqmqVh_eY9Kqe4d-whvb3g-HOlhcpGfhM",authDomain:"my-houseli.firebaseapp.com",projectId:"my-houseli",storageBucket:"my-houseli.firebasestorage.app",messagingSenderId:"21850276955",appId:"1:21850276955:web:60d9016b70f468afa36b7e",measurementId:"G-68MJ7JQTMQ"};
@@ -255,31 +247,48 @@ function filtrer(f,btn){filtreActuel=f;document.querySelectorAll(".filtres butto
 function allerVille(lat,lng,z,btn,nomVille){map.setView([lat,lng],z);document.querySelectorAll(".villes button").forEach(function(b){b.classList.remove("active");});if(btn)btn.classList.add("active");housiParle("Cap sur "+nomVille+" !","cool","");}
 function fermer(){document.querySelectorAll(".modal").forEach(function(m){m.classList.remove("open");});if(tempMarker){map.removeLayer(tempMarker);tempMarker=null;}}
 function ouvrirProposer(){document.getElementById("modalProposer").classList.add("open");housiParle("Tu as un bon plan ? Envoie-le à l'admin !","normal","vert");}
+
+/* ===== SECURITE ADMIN - NOUVELLE VERSION - AUCUN MOT DE PASSE DANS LE CODE ===== */
 function demanderCodeAdmin(){
-  var user=auth.currentUser;
-  if(user && user.email===MON_EMAIL_PATRON){
-    document.getElementById("adminEmail").textContent="Connecté : "+user.email;
-    document.getElementById("modalAdmin").classList.add("open");afficherListeAdmin();housiParle("Mode patron activé !","cool","");
-    return;
-  }
-  if(user){ alert("Ce compte Google n'est pas patron : "+user.email); auth.signOut(); return; }
-  var provider=new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(provider).then(function(r){
-    if(r.user.email===MON_EMAIL_PATRON){
-      document.getElementById("adminEmail").textContent="Connecté : "+r.user.email;
-      document.getElementById("modalAdmin").classList.add("open");afficherListeAdmin();housiParle("Mode patron activé !","cool","");
-    } else { alert("Pas autorisé : "+r.user.email); auth.signOut(); }
-  }).catch(function(e){ alert("Erreur Google : "+e.message); });
+  document.getElementById("modalAdmin").classList.add("open");
+  if(auth.currentUser){ afficherPanneauAdmin(auth.currentUser.email); afficherListeAdmin(); }
+  else { document.getElementById("adminLoginBox").style.display="block"; document.getElementById("adminContent").style.display="none"; }
 }
-function seDeconnecter(){ auth.signOut().then(function(){ alert("Déconnecté. La prochaine fois Google redemandera ton Gmail et ton mot de passe."); fermer(); }); }
+function connexionAdmin(){
+  var email=document.getElementById("aEmail").value.trim();
+  var pass=document.getElementById("aPass").value;
+  var msg=document.getElementById("aLoginMsg");
+  if(!email||!pass){ msg.textContent="Mets ton email + mot de passe"; return; }
+  msg.textContent="⏳ Vérification chez Firebase...";
+  auth.signInWithEmailAndPassword(email,pass).then(function(u){
+    msg.textContent="";
+    afficherPanneauAdmin(u.user.email);
+    afficherListeAdmin();
+    housiParle("Mode patron activé !","cool","");
+  }).catch(function(e){ msg.textContent="❌ Email ou mot de passe incorrect. Vérifie dans Firebase Authentication."; });
+}
+function afficherPanneauAdmin(email){
+  document.getElementById("adminLoginBox").style.display="none";
+  document.getElementById("adminContent").style.display="block";
+  document.getElementById("adminWelcome").textContent="✅ Connecté comme : "+email;
+}
+function seDeconnecterAdmin(){
+  auth.signOut().then(function(){
+    document.getElementById("adminLoginBox").style.display="block";
+    document.getElementById("adminContent").style.display="none";
+    document.getElementById("aPass").value="";
+    alert("Déconnecté, à bientôt Patron");
+  });
+}
+auth.onAuthStateChanged(function(user){ if(user && document.getElementById("modalAdmin").classList.contains("open")){ afficherPanneauAdmin(user.email); afficherListeAdmin(); } });
+
 function envoyerProposition(){var nom=document.getElementById("pNom").value.trim(),titre=document.getElementById("pTitre").value.trim(),ville=document.getElementById("pVille").value,quartier=document.getElementById("pQuartier").value.trim();if(!nom||!titre||!quartier)return alert("Remplis nom, titre et quartier");var msg="NOUVELLE PROPOSITION Type:"+document.getElementById("pType").value+" Nom:"+nom+" Titre:"+titre+" Ville:"+ville+" Quartier:"+quartier+" Prix:"+document.getElementById("pPrix").value;window.open("https://wa.me/"+MON_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");fermer();alert("✅ Proposition prête sur WhatsApp !");}
 function genererCode(ville,type){if(type==="hotel"){var c=maisons.filter(function(m){return m.type==="hotel";}).length;return "HOT-"+String(c+1).padStart(3,"0");}var prefix=ville==="Likasi"?"LIK":ville==="Kolwezi"?"KOL":"LUB";var n=maisons.filter(function(m){return m.ville===ville&&m.type!=="hotel";}).length;return prefix+"-"+String(n+1).padStart(3,"0");}
 function prendrePositionGPS(){if(!navigator.geolocation)return alert("Pas de GPS");var box=document.getElementById("coordBox");box.style.display="block";box.textContent="⏳ Recherche...";navigator.geolocation.getCurrentPosition(function(pos){var lat=Number(pos.coords.latitude.toFixed(6)),lng=Number(pos.coords.longitude.toFixed(6));document.getElementById("aLat").value=lat;document.getElementById("aLng").value=lng;box.textContent="✅ Position : "+lat+" , "+lng;if(tempMarker)map.removeLayer(tempMarker);tempMarker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],16);},function(){box.textContent="❌ Active le GPS";});}
 var photosSlotsData=["","","","",""];
 function compresserImage(file,callback){var reader=new FileReader();reader.onload=function(e){var img=new Image();img.onload=function(){var maxW=700,scale=Math.min(1,maxW/img.width);var canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);var ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);callback(canvas.toDataURL("image/jpeg",0.65));};img.onerror=function(){callback(e.target.result);};img.src=e.target.result;};reader.readAsDataURL(file);}
 function choisirPhotoSlot(index,input){var file=input.files&&input.files[0];if(!file)return;var lbl=document.getElementById("aPhotoLabel"+index);if(lbl)lbl.textContent="⏳ Chargement photo "+index+"...";compresserImage(file,function(dataUrl){photosSlotsData[index-1]=dataUrl;var prev=document.getElementById("aPhotoPrev"+index);if(prev){prev.src=dataUrl;prev.style.display="block";}if(lbl)lbl.textContent="✅ Photo "+index+" : "+file.name;});}
-function reinitialiserSlotsPhotos(){photosSlotsData=["","","","",""];for(var i=1;i<=5;i++){var inp=document.getElementById("aPhotoFile"+i);var prev=document.getElementById("aPhotoPrev"+i);var lbl=document.getElementById("aPhotoLabel"+i);if(inp)inp.value="";if(prev){prev.src="";prev.style.display="none";}if(lbl)lbl.textContent="➕ Photo "+i+" (ouvrir stockage)";}}
-function escapeAttr(s){return String(s||"").replace(/'/g,"\\'");}
+function reinitialiserSlotsPhotos(){photosSlotsData=["","","","",""];for(var i=1;i<=5;i++){var inp=document.getElementById("aPhotoFile"+i);var prev=document.getElementById("aPhotoPrev"+i);var lbl=document.getElementById("aPhotoLabel"+i);if(inp)inp.value="";if(prev){prev.src="";prev.style.display="none";}if(lbl)lbl.textContent="➕ Photo "+i;}}
 function afficherListeAdmin(){
   var q=(document.getElementById("aSearch").value||"").trim().toLowerCase();
   var box=document.getElementById("aListe");
@@ -335,11 +344,11 @@ function annulerModif(){
   document.getElementById("btnPublier").style.background="#25D366";document.getElementById("btnPublier").style.color="#fff";
 }
 async function supprimerMaison(fid){
-  if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){ alert("Connecte-toi d'abord avec ton Gmail patron."); return; }
+  if(!auth.currentUser) return alert("❌ Connecte-toi d'abord comme Admin");
   var m=null;for(var i=0;i<maisons.length;i++)if((maisons[i]._fid||maisons[i].id)==fid)m=maisons[i];
   if(!m) return;
   if(!confirm("Supprimer pour tout le monde ?\n\n"+m.code+" - "+m.titre+"\n"+m.ville+" - "+m.quartier)) return;
-  try{await db.collection("maisons").doc(fid).delete();}catch(e){alert("Erreur : "+e.message);return;}
+  try{await db.collection("maisons").doc(fid).delete();}catch(e){alert("Erreur : "+e.message+" - Vérifie tes Règles Firestore");return;}
   maisons=maisons.filter(function(x){return (x._fid||x.id)!=fid;});
   if(maisonOuverte&&((maisonOuverte._fid||maisonOuverte.id)==fid)) maisonOuverte=null;
   afficher();afficherListeAdmin();
@@ -347,7 +356,7 @@ async function supprimerMaison(fid){
   housiParle("Maison supprimée ! Tu es le patron.","cool","bleu");
 }
 async function sauvegarderMaison(){
-  if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){ alert("Connecte-toi d'abord avec ton Gmail patron."); return; }
+  if(!auth.currentUser) return alert("❌ Connecte-toi d'abord comme Admin");
   var titre=document.getElementById("aTitre").value.trim(),ville=document.getElementById("aVille").value,type=document.getElementById("aType").value;
   var lat=parseFloat(document.getElementById("aLat").value),lng=parseFloat(document.getElementById("aLng").value);
   if(!titre||isNaN(lat)||isNaN(lng))return alert("Clique d'abord sur GPS ou sur la carte.");
@@ -366,10 +375,10 @@ async function sauvegarderMaison(){
   }
   var nouvelle={id:Date.now(),type:type,code:genererCode(ville,type),titre:titre,ville:ville,quartier:document.getElementById("aQuartier").value.trim()||"Quartier",lat:lat,lng:lng,statut:document.getElementById("aStatut").value,prix:document.getElementById("aPrix").value.trim()||"Prix a discuter",desc:document.getElementById("aDesc").value.trim()||"Pas de description",agent:document.getElementById("aAgent").value.trim()||"",pieces:String(document.getElementById("aPieces").value||"-"),chambres:String(document.getElementById("aChambres").value||"-"),elec:document.getElementById("aElec").value,eau:document.getElementById("aEau").value,robinet:document.getElementById("aRobinet").value,toilette:document.getElementById("aToilette").value,photos:photos.length?photos:[type==="hotel"?PHOTO_HOTEL:PHOTO_MAISON],commentaires:[]};
   document.getElementById("sync").innerText="⏳ Publication Firebase...";
-  try{var docRef=await db.collection("maisons").add({type:nouvelle.type,code:nouvelle.code,titre:nouvelle.titre,ville:nouvelle.ville,quartier:nouvelle.quartier,lat:nouvelle.lat,lng:nouvelle.lng,statut:nouvelle.statut,prix:nouvelle.prix,desc:nouvelle.desc,agent:nouvelle.agent,pieces:nouvelle.pieces,chambres:nouvelle.chambres,elec:nouvelle.elec,eau:nouvelle.eau,robinet:nouvelle.robinet,toilette:nouvelle.toilette,photos:JSON.stringify(nouvelle.photos),commentaires:JSON.stringify([])});nouvelle._fid=docRef.id;maisons.push(nouvelle);document.getElementById("sync").innerText="✅ Publié pour tout le monde !";}catch(e){alert("Erreur Firebase (photo trop lourde ?) - Essaie 1-2 photos : "+e.message);return;}
+  try{var docRef=await db.collection("maisons").add({type:nouvelle.type,code:nouvelle.code,titre:nouvelle.titre,ville:nouvelle.ville,quartier:nouvelle.quartier,lat:nouvelle.lat,lng:nouvelle.lng,statut:nouvelle.statut,prix:nouvelle.prix,desc:nouvelle.desc,agent:nouvelle.agent,pieces:nouvelle.pieces,chambres:nouvelle.chambres,elec:nouvelle.elec,eau:nouvelle.eau,robinet:nouvelle.robinet,toilette:nouvelle.toilette,photos:JSON.stringify(nouvelle.photos),commentaires:JSON.stringify([])});nouvelle._fid=docRef.id;maisons.push(nouvelle);document.getElementById("sync").innerText="✅ Publié pour tout le monde !";}catch(e){alert("Erreur Firebase - Essaie 1-2 photos : "+e.message);return;}
   reinitialiserSlotsPhotos();afficher();afficherListeAdmin();fermer();map.setView(positionFloue(nouvelle),15);ouvrirMaison(nouvelle._fid);
 }
-async function reinitialiserDonnees(){if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){ alert("Connecte-toi d'abord avec ton Gmail patron."); return; }if(!confirm("Reinitialiser ? Cela efface tout dans Firebase."))return;try{var snap=await db.collection("maisons").get();for(var i=0;i<snap.docs.length;i++){await snap.docs[i].ref.delete();}for(var j=0;j<maisonsDefaut.length;j++){var m=maisonsDefaut[j];await db.collection("maisons").add({type:m.type,code:m.code,titre:m.titre,ville:m.ville,quartier:m.quartier,lat:m.lat,lng:m.lng,statut:m.statut,prix:m.prix,desc:m.desc,agent:m.agent,pieces:String(m.pieces),chambres:String(m.chambres),elec:m.elec,eau:m.eau,robinet:m.robinet,toilette:m.toilette,photos:JSON.stringify(m.photos),commentaires:JSON.stringify([])});}}catch(e){alert(e.message);}await chargerDepuisFirebase();fermer();}
+async function reinitialiserDonnees(){if(!auth.currentUser) return alert("❌ Connecte-toi d'abord");if(!confirm("Reinitialiser ? Cela efface tout dans Firebase."))return;try{var snap=await db.collection("maisons").get();for(var i=0;i<snap.docs.length;i++){await snap.docs[i].ref.delete();}for(var j=0;j<maisonsDefaut.length;j++){var m=maisonsDefaut[j];await db.collection("maisons").add({type:m.type,code:m.code,titre:m.titre,ville:m.ville,quartier:m.quartier,lat:m.lat,lng:m.lng,statut:m.statut,prix:m.prix,desc:m.desc,agent:m.agent,pieces:String(m.pieces),chambres:String(m.chambres),elec:m.elec,eau:m.eau,robinet:m.robinet,toilette:m.toilette,photos:JSON.stringify(m.photos),commentaires:JSON.stringify([])});}}catch(e){alert(e.message);}await chargerDepuisFirebase();fermer();}
 function localiserMoi(){housiParle("Radar activé ! Je cherche le plus proche...","malin","bleu");if(!navigator.geolocation)return alert("Pas de GPS");navigator.geolocation.getCurrentPosition(function(pos){var lat=pos.coords.latitude,lng=pos.coords.longitude;if(monMarker)map.removeLayer(monMarker);monMarker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],14);var proche=maisons[0],distMin=Infinity;maisons.forEach(function(m){var d=Math.hypot(m.lat-lat,m.lng-lng);if(d<distMin){distMin=d;proche=m;}});alert("Le plus proche : "+proche.titre+" - "+proche.prix+" - "+(distMin*111).toFixed(1)+" km");ouvrirMaison(proche._fid||proche.id);},function(){alert("Active le GPS");});}
 async function chargerDepuisFirebase(){document.getElementById("sync").innerText="⏳ Chargement Firebase...";try{var snap=await db.collection("maisons").get();if(snap.empty){for(var j=0;j<maisonsDefaut.length;j++){var m=maisonsDefaut[j];await db.collection("maisons").add({type:m.type,code:m.code,titre:m.titre,ville:m.ville,quartier:m.quartier,lat:m.lat,lng:m.lng,statut:m.statut,prix:m.prix,desc:m.desc,agent:m.agent,pieces:String(m.pieces),chambres:String(m.chambres),elec:m.elec,eau:m.eau,robinet:m.robinet,toilette:m.toilette,photos:JSON.stringify(m.photos),commentaires:JSON.stringify([])});}snap=await db.collection("maisons").get();}var liste=[];snap.forEach(function(doc){var d=doc.data();if(d.titre==="test")return;var photos=[];try{photos=JSON.parse(d.photos||"[]");}catch(e){photos=[];}if(photos.length===0&&typeof d.photos==="string"&&d.photos.indexOf("http")!==-1)photos=[d.photos];var coms=[];try{coms=JSON.parse(d.commentaires||"[]");}catch(e){coms=[];}liste.push({_fid:doc.id,id:doc.id,type:d.type,code:d.code,titre:d.titre,ville:d.ville,quartier:d.quartier,lat:Number(d.lat),lng:Number(d.lng),statut:d.statut,prix:d.prix,desc:d.desc,agent:d.agent,pieces:d.pieces,chambres:d.chambres,elec:d.elec,eau:d.eau,robinet:d.robinet,toilette:d.toilette,photos:photos.length?photos:[PHOTO_MAISON],commentaires:coms});});if(liste.length)maisons=liste;document.getElementById("sync").innerText="✅ Connecté Firebase - "+maisons.length+" maisons";}catch(e){document.getElementById("sync").innerText="⚠️ Hors ligne - maisons locales";}afficher();afficherListeAdmin();setTimeout(function(){map.invalidateSize();},300);}
 chargerDepuisFirebase();
