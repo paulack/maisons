@@ -88,7 +88,7 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 <div id="map"></div>
 <div id="sync">⏳ Chargement Firebase...</div>
 <div class="top">
-  <div class="logo"><img scr="house.jpg" style="with:100%;max-width:300px;borber-radius:12px;display:block;margin:auto"></div>
+  <div class="logo" style="padding:0;overflow:hidden"><img src="house.jpg" style="width:100%;height:170px;object-fit:cover;display:block"></div>
   <div class="search"><input id="recherche" placeholder="Rechercher maison, hôtel, quartier, code..." onkeydown="if(event.key==='Enter') rechercher()"><button type="button" onclick="rechercher()">Chercher</button></div>
   <div class="villes"><button type="button" class="active" onclick="allerVille(-11.6609,27.4794,13,this,'Lubumbashi')">Lubumbashi</button><button type="button" onclick="allerVille(-10.9833,26.7333,13,this,'Likasi')">Likasi</button><button type="button" onclick="allerVille(-10.7167,25.4667,13,this,'Kolwezi')">Kolwezi</button></div>
   <div class="filtres"><button type="button" class="tout active" onclick="filtrer('tout',this)">Toutes</button><button type="button" class="vert" onclick="filtrer('maison',this)">🏠 Maisons</button><button type="button" class="bleu" onclick="filtrer('hotel',this)">💙 Hôtels</button><button type="button" class="vert" onclick="filtrer('libre',this)">Libre</button><button type="button" class="jaune" onclick="filtrer('liberation',this)">Liberation</button></div>
