@@ -72,7 +72,6 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 #housiBulle.alerte-bleu{border-color:#0d6efd;color:#084298;background:#f3f8ff}
 #housiClose{position:absolute;top:4px;right:6px;border:none;background:none;font-size:14px;font-weight:bold;color:#666;cursor:pointer;line-height:1}
 #sync{position:fixed;top:2px;right:8px;z-index:1001;font-size:11px;background:#fff;padding:3px 8px;border-radius:20px;border:1px solid #ddd}
-/* GESTION ADMIN */
 .admin-search{background:#f8f9ff;border:2px solid #0A1A4A;border-radius:12px;padding:10px;margin:10px 0}
 .admin-item{display:flex;gap:8px;align-items:center;border:1px solid #eee;border-radius:12px;padding:8px;margin:6px 0;background:#fff}
 .admin-item img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0}
@@ -122,6 +121,8 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
   <div class="box">
     <button type="button" class="close" onclick="fermer()">×</button>
     <h2>🔒 Admin - Patron</h2>
+    <p id="adminEmail" style="font-size:13px;color:#666"></p>
+    <button type="button" class="btn" style="background:#dc3545" onclick="seDeconnecter()">🚪 Se déconnecter (Google redemandera mot de passe)</button>
     <div class="admin-search">
       <label style="margin-top:0">🔍 Chercher une maison à modifier / supprimer</label>
       <input id="aSearch" placeholder="Écris le code : LUB-001, HOT-001, ou titre, ou quartier..." oninput="afficherListeAdmin()">
@@ -165,12 +166,14 @@ label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-var MON_WHATSAPP="243842728132";var CODE_ADMIN="14pa10ul";
+var MON_WHATSAPP="243842728132";
+var MON_EMAIL_PATRON="mulabapaul18@gmail.com";
 var PHOTO_MAISON="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=500";
 var PHOTO_HOTEL="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500";
 var firebaseConfig={apiKey:"AIzaSyCqmqVh_eY9Kqe4d-whvb3g-HOlhcpGfhM",authDomain:"my-houseli.firebaseapp.com",projectId:"my-houseli",storageBucket:"my-houseli.firebasestorage.app",messagingSenderId:"21850276955",appId:"1:21850276955:web:60d9016b70f468afa36b7e",measurementId:"G-68MJ7JQTMQ"};
-firebase.initializeApp(firebaseConfig);var db=firebase.firestore();
+firebase.initializeApp(firebaseConfig);var db=firebase.firestore();var auth=firebase.auth();
 var maisonsDefaut=[
 {id:1,type:"maison",code:"LUB-001",titre:"Villa Bel Air",ville:"Lubumbashi",quartier:"Bel Air",lat:-11.658,lng:27.48,statut:"libre",prix:"350$ / mois",desc:"3 chambres, salon, garage.",agent:"Jean K.",pieces:"5",chambres:"3",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
 {id:2,type:"maison",code:"LUB-002",titre:"Maison Kenya",ville:"Lubumbashi",quartier:"Kenya",lat:-11.673,lng:27.49,statut:"occupe",prix:"200$ / mois",desc:"2 chambres.",agent:"Papy M.",pieces:"4",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
@@ -217,7 +220,23 @@ function filtrer(f,btn){filtreActuel=f;document.querySelectorAll(".filtres butto
 function allerVille(lat,lng,z,btn,nomVille){map.setView([lat,lng],z);document.querySelectorAll(".villes button").forEach(function(b){b.classList.remove("active");});if(btn)btn.classList.add("active");housiParle("Cap sur "+nomVille+" !","cool","");}
 function fermer(){document.querySelectorAll(".modal").forEach(function(m){m.classList.remove("open");});if(tempMarker){map.removeLayer(tempMarker);tempMarker=null;}}
 function ouvrirProposer(){document.getElementById("modalProposer").classList.add("open");housiParle("Tu as un bon plan ? Envoie-le à l'admin !","normal","vert");}
-function demanderCodeAdmin(){var code=prompt("🔒 Code Admin :");if(code===CODE_ADMIN){document.getElementById("modalAdmin").classList.add("open");afficherListeAdmin();housiParle("Mode patron activé !","cool","");}else if(code!==null){alert("❌ Code incorrect");housiParle("Oups, mauvais code !","desole","rouge");}}
+function demanderCodeAdmin(){
+  var user=auth.currentUser;
+  if(user && user.email===MON_EMAIL_PATRON){
+    document.getElementById("adminEmail").textContent="Connecté : "+user.email;
+    document.getElementById("modalAdmin").classList.add("open");afficherListeAdmin();housiParle("Mode patron activé !","cool","");
+    return;
+  }
+  if(user){ alert("Ce compte Google n'est pas patron : "+user.email); auth.signOut(); return; }
+  var provider=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).then(function(r){
+    if(r.user.email===MON_EMAIL_PATRON){
+      document.getElementById("adminEmail").textContent="Connecté : "+r.user.email;
+      document.getElementById("modalAdmin").classList.add("open");afficherListeAdmin();housiParle("Mode patron activé !","cool","");
+    } else { alert("Pas autorisé : "+r.user.email); auth.signOut(); }
+  }).catch(function(e){ alert("Erreur Google : "+e.message); });
+}
+function seDeconnecter(){ auth.signOut().then(function(){ alert("Déconnecté. La prochaine fois Google redemandera ton Gmail et ton mot de passe."); fermer(); }); }
 function envoyerProposition(){var nom=document.getElementById("pNom").value.trim(),titre=document.getElementById("pTitre").value.trim(),ville=document.getElementById("pVille").value,quartier=document.getElementById("pQuartier").value.trim();if(!nom||!titre||!quartier)return alert("Remplis nom, titre et quartier");var msg="NOUVELLE PROPOSITION Type:"+document.getElementById("pType").value+" Nom:"+nom+" Titre:"+titre+" Ville:"+ville+" Quartier:"+quartier+" Prix:"+document.getElementById("pPrix").value;window.open("https://wa.me/"+MON_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");fermer();alert("✅ Proposition prête sur WhatsApp !");}
 function genererCode(ville,type){if(type==="hotel"){var c=maisons.filter(function(m){return m.type==="hotel";}).length;return "HOT-"+String(c+1).padStart(3,"0");}var prefix=ville==="Likasi"?"LIK":ville==="Kolwezi"?"KOL":"LUB";var n=maisons.filter(function(m){return m.ville===ville&&m.type!=="hotel";}).length;return prefix+"-"+String(n+1).padStart(3,"0");}
 function prendrePositionGPS(){if(!navigator.geolocation)return alert("Pas de GPS");var box=document.getElementById("coordBox");box.style.display="block";box.textContent="⏳ Recherche...";navigator.geolocation.getCurrentPosition(function(pos){var lat=Number(pos.coords.latitude.toFixed(6)),lng=Number(pos.coords.longitude.toFixed(6));document.getElementById("aLat").value=lat;document.getElementById("aLng").value=lng;box.textContent="✅ Position : "+lat+" , "+lng;if(tempMarker)map.removeLayer(tempMarker);tempMarker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],16);},function(){box.textContent="❌ Active le GPS";});}
@@ -281,6 +300,7 @@ function annulerModif(){
   document.getElementById("btnPublier").style.background="#25D366";document.getElementById("btnPublier").style.color="#fff";
 }
 async function supprimerMaison(fid){
+  if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){ alert("Connecte-toi d'abord avec ton Gmail patron."); return; }
   var m=null;for(var i=0;i<maisons.length;i++)if((maisons[i]._fid||maisons[i].id)==fid)m=maisons[i];
   if(!m) return;
   if(!confirm("Supprimer pour tout le monde ?\n\n"+m.code+" - "+m.titre+"\n"+m.ville+" - "+m.quartier)) return;
@@ -292,6 +312,7 @@ async function supprimerMaison(fid){
   housiParle("Maison supprimée ! Tu es le patron.","cool","bleu");
 }
 async function sauvegarderMaison(){
+  if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){ alert("Connecte-toi d'abord avec ton Gmail patron."); return; }
   var titre=document.getElementById("aTitre").value.trim(),ville=document.getElementById("aVille").value,type=document.getElementById("aType").value;
   var lat=parseFloat(document.getElementById("aLat").value),lng=parseFloat(document.getElementById("aLng").value);
   if(!titre||isNaN(lat)||isNaN(lng))return alert("Clique d'abord sur GPS ou sur la carte.");
@@ -313,7 +334,7 @@ async function sauvegarderMaison(){
   try{var docRef=await db.collection("maisons").add({type:nouvelle.type,code:nouvelle.code,titre:nouvelle.titre,ville:nouvelle.ville,quartier:nouvelle.quartier,lat:nouvelle.lat,lng:nouvelle.lng,statut:nouvelle.statut,prix:nouvelle.prix,desc:nouvelle.desc,agent:nouvelle.agent,pieces:nouvelle.pieces,chambres:nouvelle.chambres,elec:nouvelle.elec,eau:nouvelle.eau,robinet:nouvelle.robinet,toilette:nouvelle.toilette,photos:JSON.stringify(nouvelle.photos),commentaires:JSON.stringify([])});nouvelle._fid=docRef.id;maisons.push(nouvelle);document.getElementById("sync").innerText="✅ Publié pour tout le monde !";}catch(e){alert("Erreur Firebase (photo trop lourde ?) - Essaie 1-2 photos : "+e.message);return;}
   reinitialiserSlotsPhotos();afficher();afficherListeAdmin();fermer();map.setView(positionFloue(nouvelle),15);ouvrirMaison(nouvelle._fid);
 }
-async function reinitialiserDonnees(){if(!confirm("Reinitialiser ? Cela efface tout dans Firebase."))return;try{var snap=await db.collection("maisons").get();for(var i=0;i<snap.docs.length;i++){await snap.docs[i].ref.delete();}for(var j=0;j<maisonsDefaut.length;j++){var m=maisonsDefaut[j];await db.collection("maisons").add({type:m.type,code:m.code,titre:m.titre,ville:m.ville,quartier:m.quartier,lat:m.lat,lng:m.lng,statut:m.statut,prix:m.prix,desc:m.desc,agent:m.agent,pieces:String(m.pieces),chambres:String(m.chambres),elec:m.elec,eau:m.eau,robinet:m.robinet,toilette:m.toilette,photos:JSON.stringify(m.photos),commentaires:JSON.stringify([])});}}catch(e){alert(e.message);}await chargerDepuisFirebase();fermer();}
+async function reinitialiserDonnees(){if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){ alert("Connecte-toi d'abord avec ton Gmail patron."); return; }if(!confirm("Reinitialiser ? Cela efface tout dans Firebase."))return;try{var snap=await db.collection("maisons").get();for(var i=0;i<snap.docs.length;i++){await snap.docs[i].ref.delete();}for(var j=0;j<maisonsDefaut.length;j++){var m=maisonsDefaut[j];await db.collection("maisons").add({type:m.type,code:m.code,titre:m.titre,ville:m.ville,quartier:m.quartier,lat:m.lat,lng:m.lng,statut:m.statut,prix:m.prix,desc:m.desc,agent:m.agent,pieces:String(m.pieces),chambres:String(m.chambres),elec:m.elec,eau:m.eau,robinet:m.robinet,toilette:m.toilette,photos:JSON.stringify(m.photos),commentaires:JSON.stringify([])});}}catch(e){alert(e.message);}await chargerDepuisFirebase();fermer();}
 function localiserMoi(){housiParle("Radar activé ! Je cherche le plus proche...","malin","bleu");if(!navigator.geolocation)return alert("Pas de GPS");navigator.geolocation.getCurrentPosition(function(pos){var lat=pos.coords.latitude,lng=pos.coords.longitude;if(monMarker)map.removeLayer(monMarker);monMarker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],14);var proche=maisons[0],distMin=Infinity;maisons.forEach(function(m){var d=Math.hypot(m.lat-lat,m.lng-lng);if(d<distMin){distMin=d;proche=m;}});alert("Le plus proche : "+proche.titre+" - "+proche.prix+" - "+(distMin*111).toFixed(1)+" km");ouvrirMaison(proche._fid||proche.id);},function(){alert("Active le GPS");});}
 async function chargerDepuisFirebase(){document.getElementById("sync").innerText="⏳ Chargement Firebase...";try{var snap=await db.collection("maisons").get();if(snap.empty){for(var j=0;j<maisonsDefaut.length;j++){var m=maisonsDefaut[j];await db.collection("maisons").add({type:m.type,code:m.code,titre:m.titre,ville:m.ville,quartier:m.quartier,lat:m.lat,lng:m.lng,statut:m.statut,prix:m.prix,desc:m.desc,agent:m.agent,pieces:String(m.pieces),chambres:String(m.chambres),elec:m.elec,eau:m.eau,robinet:m.robinet,toilette:m.toilette,photos:JSON.stringify(m.photos),commentaires:JSON.stringify([])});}snap=await db.collection("maisons").get();}var liste=[];snap.forEach(function(doc){var d=doc.data();if(d.titre==="test")return;var photos=[];try{photos=JSON.parse(d.photos||"[]");}catch(e){photos=[];}if(photos.length===0&&typeof d.photos==="string"&&d.photos.indexOf("http")!==-1)photos=[d.photos];var coms=[];try{coms=JSON.parse(d.commentaires||"[]");}catch(e){coms=[];}liste.push({_fid:doc.id,id:doc.id,type:d.type,code:d.code,titre:d.titre,ville:d.ville,quartier:d.quartier,lat:Number(d.lat),lng:Number(d.lng),statut:d.statut,prix:d.prix,desc:d.desc,agent:d.agent,pieces:d.pieces,chambres:d.chambres,elec:d.elec,eau:d.eau,robinet:d.robinet,toilette:d.toilette,photos:photos.length?photos:[PHOTO_MAISON],commentaires:coms});});if(liste.length)maisons=liste;document.getElementById("sync").innerText="✅ Connecté Firebase - "+maisons.length+" maisons";}catch(e){document.getElementById("sync").innerText="⚠️ Hors ligne - maisons locales";}afficher();afficherListeAdmin();setTimeout(function(){map.invalidateSize();},300);}
 chargerDepuisFirebase();
