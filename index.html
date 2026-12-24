@@ -6,180 +6,632 @@
 <title>My Houseli - Maisons & Hôtels</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0}
-#map{height:100vh;width:100%}
-.top{position:fixed;top:10px;left:10px;right:10px;z-index:1000;background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 12px #0003}
-.top h1{margin:0;font-size:22px}.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-button,select,input,textarea{padding:9px;border-radius:9px;border:1px solid #ccc}
-button{background:#0a7a42;color:#fff;border:0;font-weight:bold;cursor:pointer}
-button.alt{background:#222}button.blue{background:#1266d6}button.red{background:#c62828}
-#actus{display:none;margin-top:8px;background:#fff8e1;padding:9px;border-radius:9px;max-height:150px;overflow:auto}
-#housi{position:fixed;right:14px;bottom:18px;z-index:1001;background:#fff;border-radius:50%;width:72px;height:72px;font-size:38px;box-shadow:0 2px 12px #0005;border:3px solid #0a7a42}
-#admin,#fiche{display:none;position:fixed;inset:0;z-index:2000;background:#fff;overflow:auto;padding:16px}
-#admin input,#admin textarea,#admin select{width:100%;margin:5px 0}
-.prive{background:#ffecec;border:2px solid #c62828;border-radius:12px;padding:10px;margin:12px 0}
-.prive h3{color:#c62828;margin:0 0 8px}
-.legend{font-size:13px;margin-top:6px}
-img.photo{width:100%;border-radius:12px;margin:6px 0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+html,body{height:100%;width:100%;overflow:hidden;background:#cfd8dc}
+#map{position:fixed;inset:0;height:100vh;width:100vw;z-index:1;background:#cfd8dc}
+.top{position:fixed;top:6px;left:8px;right:8px;z-index:1000;display:flex;gap:5px;flex-direction:column;pointer-events:none}
+.top > *{pointer-events:auto}
+.logo{background:linear-gradient(135deg,#050A1F 0%,#0A1A4A 45%,#132E7A 100%);padding:7px 8px;border-radius:12px;text-align:center;box-shadow:5px 5px 0 #D4AF37;border:1px solid #2A4AA0;position:relative}
+.logo-titre{font-size:19px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 #D4AF37}
+.logo-sub{font-size:9px;letter-spacing:1.6px;color:#D4AF37;font-weight:bold;margin-top:1px}
+.logo-sticker{position:absolute;top:-8px;right:-4px;background:#FFD700;color:#111;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:900;transform:rotate(12deg);box-shadow:2px 2px 0 #000}
+.header-flex{display:flex;gap:8px;align-items:flex-start}
+.logo-img{width:118px;min-width:118px;height:auto;object-fit:contain;display:block;border-radius:12px;background:#0A1A4A;border:1px solid #2A4AA0;box-shadow:3px 3px 0 #D4AF37}
+.header-right{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.search{background:#fff;padding:5px 6px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;gap:6px}
+.search input{flex:1;border:none;outline:none;font-size:14px;padding:4px 6px;background:transparent;color:#111}
+.search button{background:#111;color:#fff;border:none;padding:7px 12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px}
+.villes,.filtres,.fonds{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+.villes::-webkit-scrollbar,.filtres::-webkit-scrollbar{display:none}
+.villes button{background:#fff;color:#111;border:1px solid #ccc;padding:5px 10px;border-radius:20px;white-space:nowrap;cursor:pointer;font-weight:bold;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.villes button.active{background:#111;color:#fff;border-color:#111}
+.filtres button{padding:5px 9px;border-radius:20px;border:2px solid transparent;font-weight:bold;cursor:pointer;background:#fff;color:#111;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.12);white-space:nowrap}
+.filtres button.active{border-color:#111}
+.tout{background:#f1f3f5!important}.vert{background:#d4edda!important}.bleu{background:#cce5ff!important}.jaune{background:#fff3cd!important}
+.fonds button{flex:1;padding:6px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#111;font-weight:bold;cursor:pointer;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.fonds button.active{background:#111;color:#fff;border-color:#111}
+.actu-bar{background:#fff;border-radius:10px;border:1px solid #0A1A4A;box-shadow:0 2px 8px rgba(0,0,0,.15);overflow:hidden}
+.actu-toggle{width:100%;background:linear-gradient(135deg,#0A1A4A,#132E7A);color:#fff;border:none;padding:6px 10px;font-size:12px;font-weight:bold;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.actu-list{display:none;max-height:170px;overflow-y:auto;padding:6px;background:#f8f9ff}
+.actu-list.open{display:block}
+.actu-item{background:#fff;border:1px solid #e0e4f0;border-radius:8px;padding:6px 8px;margin-bottom:5px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.actu-item:last-child{margin-bottom:0}
+.actu-item b{color:#0A1A4A}
+.actu-badge{padding:2px 6px;border-radius:10px;font-size:10px;font-weight:bold;white-space:nowrap}
+.actu-badge.libre{background:#d4edda;color:#0f5132}
+.actu-badge.occupe{background:#f8d7da;color:#842029}
+.actu-badge.liberation{background:#fff3cd;color:#664d03}
+.actu-badge.hotel{background:#cce5ff;color:#084298}
+.ajout{position:fixed;bottom:12px;right:10px;z-index:1000;background:#25D366;color:#fff;border:none;padding:11px 14px;border-radius:50px;font-size:13px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
+.gpsBtn{position:fixed;bottom:62px;right:10px;z-index:1000;background:#111;color:#fff;border:none;padding:9px 12px;border-radius:50px;font-size:11px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
+.adminBtn{position:fixed;bottom:12px;left:10px;z-index:1000;background:#fff;color:#111;border:1px solid #ccc;padding:8px 12px;border-radius:50px;font-size:11px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:3000;display:none;align-items:flex-end}
+.modal.open{display:flex}
+.box{background:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;color:#111}
+.box img{width:100%;height:200px;object-fit:cover;border-radius:14px;background:#eee}
+.galerie{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.galerie img{height:115px}
+.galerie img:first-child{grid-column:span 2;height:200px}
+.badge{padding:6px 12px;border-radius:20px;display:inline-block;font-weight:bold;margin:6px 0;font-size:13px}
+.badge.libre{background:#25D366;color:#fff}.badge.occupe{background:#dc3545;color:#fff}.badge.liberation{background:#ffc107;color:#000}.badge.hotel{background:#007bff;color:#fff}
+.code{background:#f0f0f0;padding:6px 10px;border-radius:8px;display:inline-block;font-weight:bold;letter-spacing:1px;margin:6px 0}
+.wa{display:block;text-align:center;background:#25D366;color:#fff;padding:13px;border-radius:12px;font-weight:bold;text-decoration:none;margin-top:12px;font-size:15px}
+.wa2{background:#111}
+.btn-vert-rapide{width:100%;padding:12px;background:#198754;color:#fff;border:none;border-radius:12px;margin-top:8px;font-weight:bold;cursor:pointer;font-size:14px}
+input,textarea,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-size:15px;background:#fff;color:#111}
+.btn{width:100%;padding:13px;background:#111;color:#fff;border:none;border-radius:12px;margin-top:10px;font-weight:bold;cursor:pointer}
+.btn-gps{background:#007bff}.btn-reset{background:#777;margin-top:6px}
+.comment{border-bottom:1px solid #eee;padding:8px 0}
+.close{float:right;font-size:28px;line-height:20px;border:none;background:none;cursor:pointer;color:#111}
+.protect{background:#fff3cd;padding:10px;border-radius:10px;font-size:13px;margin:10px 0}
+.agentBox{background:#eef6ff;padding:10px;border-radius:10px;margin:8px 0;font-size:14px}
+.details{background:#f8f9fa;padding:12px;border-radius:12px;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.details div{background:#fff;padding:8px;border-radius:8px;border:1px solid #eee}
+.coordBox{background:#e8f5e9;padding:10px;border-radius:10px;font-size:13px;margin:6px 0;display:none}
+label{font-size:13px;font-weight:bold;color:#444;margin-top:8px;display:block}
+.photo-slots{display:grid;gap:8px;margin:6px 0}
+.photo-slot{display:flex;align-items:center;gap:10px;border:1.5px dashed #0A1A4A;border-radius:12px;padding:8px;cursor:pointer;background:#f8f9ff}
+.photo-slot img{width:52px;height:52px;object-fit:cover;border-radius:8px;display:none;background:#eee;flex-shrink:0}
+.photo-slot span{font-size:13px;font-weight:bold;color:#0A1A4A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#housi{position:fixed;bottom:112px;left:8px;right:8px;z-index:3500;display:flex;gap:8px;align-items:flex-end;max-width:100%;pointer-events:none}
+#housi > *{pointer-events:auto}
+#housi.hidden{display:none!important}
+#housiPerso{width:70px;height:84px;min-width:70px;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));transform-origin:bottom center}
+#housiPerso.parle{animation:housiBounce .32s ease-in-out infinite alternate}
+#housiPerso.idle{animation:housiBreathe 2.8s ease-in-out infinite}
+#housiPerso.cherche{animation:housiCherche .9s ease-in-out infinite alternate}
+@keyframes housiBounce{0%{transform:translateY(0) rotate(-1.5deg)}100%{transform:translateY(-4px) rotate(1.5deg)}}
+@keyframes housiBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes housiCherche{0%{transform:translateX(-3px) rotate(-3deg)}100%{transform:translateX(3px) rotate(3deg)}}
+#housiBulle{background:#fff;border:2.5px solid #0A1A4A;border-radius:16px 16px 16px 4px;padding:8px 26px 8px 11px;font-size:12.5px;font-weight:bold;color:#0A1A4A;box-shadow:0 5px 14px rgba(0,0,0,.28);max-width:200px;line-height:1.35;min-height:38px;margin-bottom:14px;position:relative;word-wrap:break-word}
+#housiBulle.alerte-rouge{border-color:#dc3545;color:#842029;background:#fff5f5}
+#housiBulle.alerte-vert{border-color:#198754;color:#0f5132;background:#f2fbf6}
+#housiBulle.alerte-jaune{border-color:#d39e00;color:#664d03;background:#fffdf2}
+#housiBulle.alerte-bleu{border-color:#0d6efd;color:#084298;background:#f3f8ff}
+#housiClose{position:absolute;top:4px;right:6px;border:none;background:none;font-size:14px;font-weight:bold;color:#666;cursor:pointer;line-height:1}
+#sync{position:fixed;top:2px;right:8px;z-index:1001;font-size:11px;background:#fff;padding:3px 8px;border-radius:20px;border:1px solid #ddd}
+.admin-search{background:#f8f9ff;border:2px solid #0A1A4A;border-radius:12px;padding:10px;margin:10px 0}
+.admin-item{display:flex;gap:8px;align-items:center;border:1px solid #eee;border-radius:12px;padding:8px;margin:6px 0;background:#fff}
+.admin-item img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.admin-item-info{flex:1;min-width:0}
+.admin-item-info b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-item-info small{color:#666;font-size:12px}
+.btn-mini{padding:7px 10px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;white-space:nowrap}
+.btn-edit{background:#ffc107;color:#111}
+.btn-del{background:#dc3545;color:#fff}
+.mode-edit{background:#fff3cd;border:2px solid #ffc107;border-radius:12px;padding:10px;margin:10px 0;display:none;font-weight:bold;font-size:13px}
+.zone-privee{background:#fff5f5;border:2px solid #dc3545;border-radius:12px;padding:12px;margin:14px 0}
+.zone-privee-titre{color:#b02a37;font-weight:bold;font-size:13.5px;margin-bottom:6px;display:block}
+.btn-print-archive{background:#0A1A4A;color:#fff;margin-top:8px}
 </style>
 </head>
 <body>
-<div class="top">
-<h1>🏠 My Houseli</h1>
-<div class="legend">🟢 Libre &nbsp; 🔴 Occupé &nbsp; 🟡 En libération &nbsp; 🔵🏨 Hôtel</div>
-<div class="row">
-<select id="ville"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select>
-<input id="search" placeholder="Rechercher quartier, maison..." style="flex:1">
-<button onclick="chercher()">Chercher</button>
-<button class="alt" onclick="setFond('carte')">Carte</button>
-<button class="alt" onclick="setFond('sat')">Satellite</button>
-<button class="blue" onclick="toggleActus()">📰 Actualités</button>
-<button onclick="ouvrirAdmin()">Admin</button>
-</div>
-<div id="actus">Chargement des actualités...</div>
-</div>
-
 <div id="map"></div>
-<button id="housi" onclick="parlerHousi()">🏠</button>
+<div id="sync">⏳ Chargement Firebase...</div>
+<div class="top">
+  <div class="header-flex">
+    <img src="house.jpg" class="logo-img" alt="MYHOUSELI">
+    <div class="header-right">
+      <div class="search"><input id="recherche" placeholder="Rechercher maison, hôtel, quartier, code..." onkeydown="if(event.key==='Enter') rechercher()"><button type="button" onclick="rechercher()">Chercher</button></div>
+      <div class="villes"><button type="button" class="active" onclick="allerVille(-11.6609,27.4794,13,this,'Lubumbashi')">Lubumbashi</button><button type="button" onclick="allerVille(-10.9833,26.7333,13,this,'Likasi')">Likasi</button><button type="button" onclick="allerVille(-10.7167,25.4667,13,this,'Kolwezi')">Kolwezi</button></div>
+      <div class="filtres"><button type="button" class="tout active" onclick="filtrer('tout',this)">Toutes</button><button type="button" class="vert" onclick="filtrer('maison',this)">🏠 Maisons</button><button type="button" class="bleu" onclick="filtrer('hotel',this)">💙 Hôtels</button><button type="button" class="vert" onclick="filtrer('libre',this)">Libre</button><button type="button" class="jaune" onclick="filtrer('liberation',this)">Liberation</button></div>
+      <div class="fonds"><button type="button" id="btnCarte" class="active" onclick="changerFond('carte')">🗺️ Carte</button><button type="button" id="btnSat" onclick="changerFond('sat')">🛰️ Satellite</button></div>
+      <div class="actu-bar">
+        <button type="button" class="actu-toggle" onclick="toggleActualites()"><span>📰 Actualités</span><span id="actuArrow">▼</span></button>
+        <div id="actuList" class="actu-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<button type="button" class="gpsBtn" onclick="localiserMoi()">📍 Moi - Proche</button>
+<button type="button" class="adminBtn" onclick="demanderCodeAdmin()">🔒 Admin</button>
+<button type="button" class="ajout" onclick="ouvrirProposer()">+ Proposer maison / hôtel</button>
 
-<div id="fiche"></div>
-
-<div id="admin">
-<button class="red" onclick="fermerAdmin()">✖ Fermer</button>
-<h2>Admin My Houseli</h2>
-<div id="loginBox"><button onclick="login()">Se connecter avec Google</button></div>
-<div id="formBox" style="display:none">
-<p id="qui"></p>
-<button class="blue" onclick="imprimerArchive()">🖨️ Imprimer mon archive privée</button>
-<hr>
-<input id="aCode" placeholder="Code maison ex: MH001">
-<input id="aTitre" placeholder="Titre">
-<select id="aVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select>
-<input id="aQuartier" placeholder="Quartier">
-<input id="aPrix" placeholder="Prix ex: 150$ / mois">
-<select id="aStatut"><option value="libre">🟢 Libre</option><option value="occupe">🔴 Occupé</option><option value="liberation">🟡 En libération</option><option value="hotel">🔵 Hôtel</option></select>
-<input id="aAgent" placeholder="Nom du commissionnaire / agent">
-<input id="aLat" placeholder="Latitude"><input id="aLng" placeholder="Longitude">
-<textarea id="aDesc" placeholder="Description pour les clients"></textarea>
-<label>Photos (5 max, liens séparés par une virgule)</label>
-<textarea id="aPhotos" placeholder="https://..., https://..."></textarea>
-
-<div class="prive">
-<h3>🔒 PRIVÉ - Que pour le patron, les clients ne voient pas</h3>
-<input id="aProprioNom" placeholder="Nom du propriétaire">
-<input id="aProprioTel" placeholder="Téléphone du propriétaire">
-<input id="aAgentTel" placeholder="Téléphone du commissionnaire">
-<textarea id="aNotesPrivees" placeholder="Notes privées"></textarea>
+<!-- PETIT HOUSI -->
+<div id="housi">
+  <svg id="housiPerso" class="idle" viewBox="0 0 100 120" onclick="housiCoucou()" xmlns="http://www.w3.org/2000/svg">
+    <path d="M22,118 C22,88 34,82 50,82 C66,82 78,88 78,118 Z" fill="#0A1A4A" stroke="#111" stroke-width="2.5"/>
+    <polygon points="41,83 59,83 50,104" fill="#fff"/>
+    <polygon points="48,85 52,85 54,108 50,115 46,108" fill="#D4AF37" stroke="#111" stroke-width="1"/>
+    <rect x="44" y="74" width="12" height="12" rx="4" fill="#FFD9A0" stroke="#111" stroke-width="2"/>
+    <circle cx="20" cy="52" r="7" fill="#FFD9A0" stroke="#111" stroke-width="2.5"/>
+    <circle cx="80" cy="52" r="7" fill="#FFD9A0" stroke="#111" stroke-width="2.5"/>
+    <circle cx="50" cy="48" r="30" fill="#FFD9A0" stroke="#111" stroke-width="2.8"/>
+    <path d="M21,42 C21,20 34,14 50,14 C66,14 79,20 79,42 C72,30 60,26 50,26 C40,26 28,30 21,42 Z" fill="#1C1C1C" stroke="#111" stroke-width="2"/>
+    <g id="housiSourcils"><path id="sourcilG" d="M32,37 Q39,33 44,37" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><path id="sourcilD" d="M56,37 Q61,33 68,37" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g id="housiYeux"><ellipse id="oeilG" cx="38" cy="46" rx="5" ry="5.5" fill="#fff" stroke="#111" stroke-width="1.8"/><circle cx="39" cy="46.5" r="2.7" fill="#111"/><ellipse id="oeilD" cx="62" cy="46" rx="5" ry="5.5" fill="#fff" stroke="#111" stroke-width="1.8"/><circle cx="61" cy="46.5" r="2.7" fill="#111"/></g>
+    <g id="housiLunettes" style="display:none"><rect x="27" y="40" width="20" height="12" rx="4" fill="#111" stroke="#D4AF37" stroke-width="1.5"/><rect x="53" y="40" width="20" height="12" rx="4" fill="#111" stroke="#D4AF37" stroke-width="1.5"/><line x1="47" y1="45" x2="53" y2="45" stroke="#D4AF37" stroke-width="2"/></g>
+    <path d="M48,51 Q50,55 52,51" fill="none" stroke="#C68642" stroke-width="2" stroke-linecap="round"/>
+    <path id="boucheForme" d="M40,61 Q50,69 60,61" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+  </svg>
+  <div id="housiBulle"><button type="button" id="housiClose" onclick="cacherHousi()">×</button><span id="housiTexte">Salut ! Moi c'est Housi !</span></div>
 </div>
 
-<button onclick="publier()">Publier / Modifier la maison</button>
-</div>
-</div>
+<div id="modalMaison" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button type="button" class="close" onclick="fermer()">×</button><h2 id="mTitre"></h2><div id="mBadge"></div><div><span class="code" id="mCode"></span></div><p id="mVille" style="font-weight:bold;margin:4px 0"></p><p id="mPrix" style="font-size:18px;font-weight:bold"></p><button type="button" id="btnVoirLibres" class="btn-vert-rapide" style="display:none" onclick="voirMaisonsVertes()">🟢 Voir les maisons libres (en vert)</button><div id="mDetails" class="details"></div><p id="mDesc"></p><div id="mAgent" class="agentBox"></div><div style="font-weight:bold;margin-top:10px">📸 Photos (5 max)</div><div id="mPhotos" class="galerie"></div><div class="protect">🔒 Position exacte cachée. Contact unique : 084 27 28 132. Ne payez jamais à un autre numéro.</div><a id="mWhats" class="wa" target="_blank" rel="noopener">💬 Je veux visiter / réserver sur WhatsApp</a><a class="wa wa2" href="https://wa.me/243842728132?text=Bonjour%20My%20Houseli" target="_blank" rel="noopener">📞 Appeler : 084 27 28 132</a><h3 style="margin-top:16px">Commentaires</h3><div id="mCommentaires"></div><input id="nomCom" placeholder="Ton nom"><textarea id="txtCom" placeholder="Ecris un commentaire..."></textarea><button type="button" class="btn" onclick="ajouterCommentaire()">Publier commentaire</button></div></div>
+<div id="modalProposer" class="modal" onclick="if(event.target===this) fermer()"><div class="box"><button type="button" class="close" onclick="fermer()">×</button><h2>Proposer maison / hôtel</h2><input id="pNom" placeholder="Ton nom ex: Jean"><select id="pType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select><input id="pTitre" placeholder="Titre ex: Villa Bel Air"><select id="pVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select><input id="pQuartier" placeholder="Quartier ex: Bel Air"><select id="pStatut"><option value="libre">✅ Libre / Disponible</option><option value="occupe">🔴 Occupe / Complet</option><option value="liberation">🟡 En liberation</option></select><input id="pPrix" placeholder="Prix ex: 250$ / mois ou 20$ / nuit"><input id="pPieces" placeholder="Nombre de pièces ex: 5"><input id="pChambres" placeholder="Nombre de chambres ex: 3"><select id="pElec"><option value="Oui">💡 Electricité : Oui</option><option value="Non">💡 Electricité : Non</option></select><select id="pEau"><option value="Oui">💧 Eau : Oui</option><option value="Non">💧 Eau : Non</option></select><select id="pRobinet"><option value="Oui">🚰 Robinet : Oui</option><option value="Non">🚰 Robinet : Non</option></select><select id="pToilette"><option value="Dedans">🚽 Toilette : Dedans</option><option value="Dehors">🚽 Toilette : Dehors</option></select><input id="pAgent" placeholder="Nom du commissionnaire / gérant"><textarea id="pDesc" placeholder="Description..."></textarea><button type="button" class="btn" style="background:#25D366" onclick="envoyerProposition()">📩 Envoyer à l'admin</button></div></div>
+<div id="modalAdmin" class="modal" onclick="if(event.target===this) fermer()">
+  <div class="box">
+    <button type="button" class="close" onclick="fermer()">×</button>
+    <h2>🔒 Admin - Patron</h2>
+    <p id="adminEmail" style="font-size:13px;color:#666"></p>
+    <button type="button" class="btn" style="background:#dc3545" onclick="seDeconnecter()">🚪 Se déconnecter (Google redemandera mot de passe)</button>
+    <button type="button" class="btn btn-print-archive" onclick="imprimerArchivePrivee()">🖨️ Imprimer mon archive privée</button>
+    <div class="admin-search">
+      <label style="margin-top:0">🔍 Chercher une maison à modifier / supprimer</label>
+      <input id="aSearch" placeholder="Écris le code : LUB-001, HOT-001, ou titre, ou quartier..." oninput="afficherListeAdmin()">
+      <div style="font-size:12px;color:#666;margin-top:4px">Ex : tape <b>LUB-001</b> → tu vois que cette maison-là → ✏️ Modifier ou 🗑️ Supprimer</div>
+    </div>
+    <div id="aListe"></div>
+    <div id="modeEditBox" class="mode-edit">✏️ Tu modifies : <span id="modeEditTitre"></span> <button type="button" onclick="annulerModif()" style="float:right;border:none;background:#111;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer">Annuler modif</button></div>
+    <hr style="margin:12px 0">
+    <h3 id="aFormTitre">➕ Ajouter une nouvelle maison</h3>
+    <button type="button" class="btn btn-gps" onclick="prendrePositionGPS()">📍 Prendre ma position GPS</button>
+    <div id="coordBox" class="coordBox"></div>
+    <input type="hidden" id="aEditId" value="">
+    <label>Type</label><select id="aType"><option value="maison">🏠 Maison</option><option value="hotel">💙 Hôtel</option></select>
+    <label>Titre</label><input id="aTitre" placeholder="Titre">
+    <label>Ville</label><select id="aVille"><option>Lubumbashi</option><option>Likasi</option><option>Kolwezi</option></select>
+    <label>Quartier</label><input id="aQuartier" placeholder="Quartier">
+    <label>Statut</label><select id="aStatut"><option value="libre">✅ Libre</option><option value="occupe">🔴 Occupe</option><option value="liberation">🟡 En liberation</option></select>
+    <label>Prix</label><input id="aPrix" placeholder="250$ / mois ou 20$ / nuit">
+    <label>Pièces</label><input id="aPieces" type="number" placeholder="Ex: 5">
+    <label>Chambres</label><input id="aChambres" type="number" placeholder="Ex: 3">
+    <label>Electricité</label><select id="aElec"><option>Oui</option><option>Non</option></select>
+    <label>Eau</label><select id="aEau"><option>Oui</option><option>Non</option></select>
+    <label>Robinet</label><select id="aRobinet"><option>Oui</option><option>Non</option></select>
+    <label>Toilette</label><select id="aToilette"><option>Dedans</option><option>Dehors</option></select>
+    <label>Latitude</label><input id="aLat" type="number" step="any">
+    <label>Longitude</label><input id="aLng" type="number" step="any">
+    <label>Gérant / Commissionnaire</label><input id="aAgent" placeholder="Ex: Jean K.">
+    <label>Description</label><textarea id="aDesc"></textarea>
 
+    <!-- ZONE PRIVÉE ARCHIVE FIREBASE -->
+    <div class="zone-privee">
+      <span class="zone-privee-titre">🔒 PRIVÉ - Que pour le patron, les clients ne voient pas</span>
+      <label style="color:#842029">Nom du propriétaire</label><input id="aProprioNom" placeholder="Ex: Papa Mwamba">
+      <label style="color:#842029">Téléphone du propriétaire</label><input id="aProprioTel" placeholder="Ex: 081 00 00 000">
+      <label style="color:#842029">Téléphone du commissionnaire / agent</label><input id="aAgentTel" placeholder="Ex: 099 00 00 000">
+      <label style="color:#842029">Notes privées</label><textarea id="aNotesPrivees" placeholder="Commission, accord, infos confidentielles..."></textarea>
+    </div>
+
+    <label>📸 Photos (5 max — clique sur une case pour ouvrir ton stockage)</label>
+    <div class="photo-slots">
+      <div class="photo-slot" onclick="document.getElementById('aPhotoFile1').click()"><img id="aPhotoPrev1" src="" alt=""><span id="aPhotoLabel1">➕ Photo 1 (ouvrir stockage)</span><input id="aPhotoFile1" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(1,this)"></div>
+      <div class="photo-slot" onclick="document.getElementById('aPhotoFile2').click()"><img id="aPhotoPrev2" src="" alt=""><span id="aPhotoLabel2">➕ Photo 2 (ouvrir stockage)</span><input id="aPhotoFile2" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(2,this)"></div>
+      <div class="photo-slot" onclick="document.getElementById('aPhotoFile3').click()"><img id="aPhotoPrev3" src="" alt=""><span id="aPhotoLabel3">➕ Photo 3 (ouvrir stockage)</span><input id="aPhotoFile3" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(3,this)"></div>
+      <div class="photo-slot" onclick="document.getElementById('aPhotoFile4').click()"><img id="aPhotoPrev4" src="" alt=""><span id="aPhotoLabel4">➕ Photo 4 (ouvrir stockage)</span><input id="aPhotoFile4" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(4,this)"></div>
+      <div class="photo-slot" onclick="document.getElementById('aPhotoFile5').click()"><img id="aPhotoPrev5" src="" alt=""><span id="aPhotoLabel5">➕ Photo 5 (ouvrir stockage)</span><input id="aPhotoFile5" type="file" accept="image/*" style="display:none" onchange="choisirPhotoSlot(5,this)"></div>
+    </div>
+    <button type="button" id="btnPublier" class="btn" style="background:#25D366" onclick="sauvegarderMaison()">✅ Publier pour tout le monde</button>
+    <button type="button" class="btn btn-reset" onclick="reinitialiserDonnees()">Reinitialiser</button>
+  </div>
+</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-// ⚠️ REMPLACE PAR TON VRAI firebaseConfig
-const firebaseConfig = COLLE_TON_FIREBASE_CONFIG_ICI;
-firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore(), auth=firebase.auth();
-const PATRON="mulabapaul8@gmail.com";
-let maisons=[];
+var MON_WHATSAPP="243842728132";
+var MON_EMAIL_PATRON="mulabapaul8@gmail.com";
+var PHOTO_MAISON="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=500";
+var PHOTO_HOTEL="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500";
+var firebaseConfig={apiKey:"AIzaSyCqmqVh_eY9Kqe4d-whvb3g-HOlhcpGfhM",authDomain:"my-houseli.firebaseapp.com",projectId:"my-houseli",storageBucket:"my-houseli.firebasestorage.app",messagingSenderId:"21850276955",appId:"1:21850276955:web:60d9016b70f468afa36b7e",measurementId:"G-68MJ7JQTMQ"};
+firebase.initializeApp(firebaseConfig);var db=firebase.firestore();var auth=firebase.auth();
+var maisonsDefaut=[
+{id:1,type:"maison",code:"LUB-001",titre:"Villa Bel Air",ville:"Lubumbashi",quartier:"Bel Air",lat:-11.658,lng:27.48,statut:"libre",prix:"350$ / mois",desc:"3 chambres, salon, garage.",agent:"Jean K.",pieces:"5",chambres:"3",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
+{id:2,type:"maison",code:"LUB-002",titre:"Maison Kenya",ville:"Lubumbashi",quartier:"Kenya",lat:-11.673,lng:27.49,statut:"occupe",prix:"200$ / mois",desc:"2 chambres.",agent:"Papy M.",pieces:"4",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
+{id:3,type:"maison",code:"LUB-003",titre:"Maison Joli Site",ville:"Lubumbashi",quartier:"Joli Site",lat:-11.645,lng:27.46,statut:"liberation",prix:"280$ / mois",desc:"Sera libre bientôt.",agent:"Jean K.",pieces:"5",chambres:"3",elec:"Oui",eau:"Non",robinet:"Non",toilette:"Dehors",photos:[PHOTO_MAISON],commentaires:[]},
+{id:4,type:"maison",code:"LIK-001",titre:"Villa Likasi",ville:"Likasi",quartier:"Centre",lat:-10.983,lng:26.733,statut:"libre",prix:"180$ / mois",desc:"Pres du marché.",agent:"Sarah L.",pieces:"4",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
+{id:5,type:"maison",code:"LIK-002",titre:"Maison Panda",ville:"Likasi",quartier:"Panda",lat:-10.975,lng:26.74,statut:"occupe",prix:"150$ / mois",desc:"Occupee.",agent:"Sarah L.",pieces:"3",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Non",toilette:"Dehors",photos:[PHOTO_MAISON],commentaires:[]},
+{id:6,type:"maison",code:"LIK-003",titre:"Maison Kikula",ville:"Likasi",quartier:"Kikula",lat:-10.99,lng:26.72,statut:"liberation",prix:"120$ / mois",desc:"En liberation.",agent:"Sarah L.",pieces:"3",chambres:"1",elec:"Non",eau:"Oui",robinet:"Oui",toilette:"Dehors",photos:[PHOTO_MAISON],commentaires:[]},
+{id:7,type:"maison",code:"KOL-001",titre:"Villa Kolwezi",ville:"Kolwezi",quartier:"Centre",lat:-10.716,lng:25.466,statut:"libre",prix:"300$ / mois",desc:"Moderne.",agent:"David K.",pieces:"6",chambres:"4",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
+{id:8,type:"maison",code:"KOL-002",titre:"Maison Manika",ville:"Kolwezi",quartier:"Manika",lat:-10.725,lng:25.47,statut:"occupe",prix:"220$ / mois",desc:"Occupee.",agent:"David K.",pieces:"4",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_MAISON],commentaires:[]},
+{id:9,type:"maison",code:"KOL-003",titre:"Maison Joli Site K.",ville:"Kolwezi",quartier:"Joli Site",lat:-10.71,lng:25.46,statut:"liberation",prix:"190$ / mois",desc:"Bientôt libre.",agent:"David K.",pieces:"4",chambres:"2",elec:"Oui",eau:"Oui",robinet:"Non",toilette:"Dehors",photos:[PHOTO_MAISON],commentaires:[]},
+{id:10,type:"hotel",code:"HOT-001",titre:"Hôtel Karibu",ville:"Lubumbashi",quartier:"Centre Ville",lat:-11.663,lng:27.475,statut:"libre",prix:"25$ / nuit",desc:"Chambre propre, wifi, petit déjeuner.",agent:"Gérant Karibu",pieces:"20",chambres:"20",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_HOTEL],commentaires:[]},
+{id:11,type:"hotel",code:"HOT-002",titre:"Hôtel Bel Air Petit Prix",ville:"Lubumbashi",quartier:"Bel Air",lat:-11.66,lng:27.482,statut:"libre",prix:"15$ / nuit",desc:"Petit hôtel simple et propre.",agent:"Gérant Bel Air",pieces:"12",chambres:"12",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_HOTEL],commentaires:[]},
+{id:12,type:"hotel",code:"HOT-003",titre:"Hôtel Likasi Centre",ville:"Likasi",quartier:"Centre",lat:-10.982,lng:26.735,statut:"libre",prix:"18$ / nuit",desc:"Au centre de Likasi.",agent:"Gérant Likasi",pieces:"10",chambres:"10",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_HOTEL],commentaires:[]},
+{id:13,type:"hotel",code:"HOT-004",titre:"Hôtel Kolwezi Palace",ville:"Kolwezi",quartier:"Centre",lat:-10.718,lng:25.468,statut:"libre",prix:"30$ / nuit",desc:"Climatisée, wifi.",agent:"Gérant Kolwezi",pieces:"15",chambres:"15",elec:"Oui",eau:"Oui",robinet:"Oui",toilette:"Dedans",photos:[PHOTO_HOTEL],commentaires:[]}
+];
+var maisons=JSON.parse(JSON.stringify(maisonsDefaut));
+var map=L.map("map",{zoomControl:false}).setView([-11.6609,27.4794],13);
+L.control.zoom({position:"bottomleft"}).addTo(map);
+var coucheCarte=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19});
+var coucheSat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19});
+var coucheActuelle=coucheCarte;coucheCarte.addTo(map);
+function changerFond(type){if(type==="sat"){if(map.hasLayer(coucheCarte))map.removeLayer(coucheCarte);if(!map.hasLayer(coucheSat))coucheSat.addTo(map);coucheActuelle=coucheSat;document.getElementById("btnSat").classList.add("active");document.getElementById("btnCarte").classList.remove("active");housiParle("Mode VIP satellite ! On voit même les toitures !","cool","bleu");}else{if(map.hasLayer(coucheSat))map.removeLayer(coucheSat);if(!map.hasLayer(coucheCarte))coucheCarte.addTo(map);coucheActuelle=coucheCarte;document.getElementById("btnCarte").classList.add("active");document.getElementById("btnSat").classList.remove("active");housiParle("Retour sur la carte classique, net et clair !","normal","");}map.invalidateSize();}
+function positionFloue(m){var seed=((Number(m.id)||1)*7919)%100;return [Number(m.lat)+((seed%7)-3)*0.0006,Number(m.lng)+((seed%5)-2)*0.0006];}
+var markers=[],tempMarker=null,maisonOuverte=null,filtreActuel="tout",monMarker=null,cercles=[];
+var housiTimer=null;
+var boucheShapes={
+  sourire:"M40,61 Q50,69 60,61",
+  ouvertPetit:"M43,62 Q50,68 57,62 Q50,60 43,62 Z",
+  ouvertGrand:"M41,60 Q50,74 59,60 Q50,61 41,60 Z",
+  o:"M45,63 A5,4.5 0 1,0 55,63 A5,4.5 0 1,0 45,63 Z",
+  plat:"M42,63 L58,63",
+  triste:"M41,66 Q50,59 59,66",
+  surpris:"M46,62 A4,5 0 1,0 54,62 A4,5 0 1,0 46,62 Z"
+};
+var REPLIQUES={
+  tout:["Tout est sur la table ! Vert = libre, jaune = bientôt, bleu = hôtel."],
+  maison:["Super ! Focus sur les maisons, je te garde les meilleures."],
+  hotel:["Classe ! Les hôtels bleus sont prêts pour ta nuit."],
+  libre:["Super ! En vert, c'est libre et prêt à visiter !"],
+  liberation:["Bien vu ! En jaune, ça se libère bientôt !"],
+  rechercheOk:[
+    "Trouvé ! Regarde ça, j'ai déniché la pépite !",
+    "Boom ! Voici exactement ce que tu cherchais !",
+    "Et voilà le résultat, pile dans le mille !"
+  ],
+  rechercheVide:[
+    "Rien trouvé... Essaie un code comme LUB-001 ou un quartier !",
+    "Oups, introuvable ! Vérifie l'orthographe et réessaie.",
+    "Chou blanc ! Tape Lubumbashi, Likasi, Kolwezi ou un code."
+  ],
+  gpsScan:[
+    "Radar activé ! Je scanne le quartier pour toi...",
+    "Calibration GPS... Bouge pas, je te localise !",
+    "Je cherche le toit le plus proche de tes pieds !"
+  ],
+  gpsOk:[
+    "Bingo ! J'ai trouvé le bien le plus proche de toi !",
+    "C'est juste à côté ! Regarde la distance."
+  ],
+  gpsErr:[
+    "Aïe, GPS bloqué ! Active la localisation sur ton téléphone.",
+    "Impossible de te voir... Active le GPS et réessaie !"
+  ],
+  erreur:[
+    "Oups ! Petit souci technique, réessaie dans un instant.",
+    "Aïe, ça coince ! Vérifie ta connexion ou tes infos.",
+    "Pas d'inquiétude, on réessaie et ça va passer !"
+  ]
+};
+function pickReplique(l){return l[Math.floor(Math.random()*l.length)];}
+function setBouche(etat,rempli){var b=document.getElementById("boucheForme");if(!b)return;b.setAttribute("d",boucheShapes[etat]||boucheShapes.sourire);b.setAttribute("fill",rempli?"#8B1E24":"none");b.setAttribute("stroke-width",rempli?"2":"2.8");}
+function setHumeur(humeur){
+  var lun=document.getElementById("housiLunettes");
+  var yeux=document.getElementById("housiYeux");
+  var sg=document.getElementById("sourcilG");
+  var sd=document.getElementById("sourcilD");
+  var og=document.getElementById("oeilG");
+  var od=document.getElementById("oeilD");
+  var perso=document.getElementById("housiPerso");
+  if(!lun||!yeux||!sg||!sd)return;
+  lun.style.display=(humeur==="cool"||humeur==="gps")?"block":"none";
+  yeux.style.display=(humeur==="cool"||humeur==="gps")?"none":"block";
+  if(perso){perso.classList.toggle("cherche",humeur==="cherche"||humeur==="gps");}
+  if(humeur==="desole"){sg.setAttribute("d","M32,39 Q39,35 44,34");sd.setAttribute("d","M56,34 Q61,35 68,39");}
+  else if(humeur==="malin"||humeur==="gps"){sg.setAttribute("d","M32,35 Q39,33 44,37");sd.setAttribute("d","M56,37 Q61,31 68,34");}
+  else if(humeur==="surpris"){sg.setAttribute("d","M32,31 Q39,26 44,31");sd.setAttribute("d","M56,31 Q61,26 68,31");if(og&&od){og.setAttribute("ry","6.8");od.setAttribute("ry","6.8");}return;}
+  else if(humeur==="cherche"){sg.setAttribute("d","M32,36 Q39,32 44,36");sd.setAttribute("d","M56,34 Q61,38 68,34");}
+  else{sg.setAttribute("d","M32,37 Q39,33 44,37");sd.setAttribute("d","M56,37 Q61,33 68,37");}
+  if(og&&od){og.setAttribute("ry","5.5");od.setAttribute("ry","5.5");}
+}
+function housiParle(texte,humeur,couleurBulle){
+  var span=document.getElementById("housiTexte");
+  var bulle=document.getElementById("housiBulle");
+  var perso=document.getElementById("housiPerso");
+  if(!span||!perso||!bulle)return;
+  bulle.classList.remove("alerte-rouge","alerte-vert","alerte-jaune","alerte-bleu");
+  if(couleurBulle)bulle.classList.add("alerte-"+couleurBulle);
+  document.getElementById("housi").classList.remove("hidden");
+  setHumeur(humeur||"normal");
+  span.textContent="";
+  perso.classList.remove("idle");
+  perso.classList.add("parle");
+  var i=0;
+  clearInterval(housiTimer);
+  housiTimer=setInterval(function(){
+    var ch=texte.charAt(i).toLowerCase();
+    span.textContent=texte.slice(0,i+1);
+    if(humeur==="desole"&&i>=texte.length-1){setBouche("triste",false);}
+    else if(humeur==="surpris"&&i>=texte.length-1){setBouche("surpris",true);}
+    else if("aàâeéèêiîoôuùû".indexOf(ch)!==-1){setBouche("oôuùû".indexOf(ch)!==-1?"o":"ouvertGrand",true);}
+    else if(" .,!?-".indexOf(ch)!==-1){setBouche(humeur==="desole"?"triste":humeur==="surpris"?"surpris":"sourire",humeur==="surpris");}
+    else{setBouche(i%2===0?"ouvertPetit":"plat",i%2===0);}
+    i++;
+    if(i>=texte.length){
+      clearInterval(housiTimer);
+      perso.classList.remove("parle");
+      perso.classList.add("idle");
+      setBouche(humeur==="desole"?"triste":humeur==="surpris"?"surpris":"sourire",humeur==="surpris");
+    }
+  },34);
+}
+function cacherHousi(){clearInterval(housiTimer);document.getElementById("housi").classList.add("hidden");}
+function housiCoucou(){housiParle("Coucou ! Clique sur un bouton vert, jaune ou bleu !","normal","");}
+setTimeout(function(){housiParle("Salut ! Moi c'est Housi ! Prêt à trouver ton toit ?","normal","");},600);
+setInterval(function(){var og=document.getElementById("oeilG"),od=document.getElementById("oeilD");if(!og||!od)return;og.setAttribute("ry","0.8");od.setAttribute("ry","0.8");setTimeout(function(){og.setAttribute("ry","5.5");od.setAttribute("ry","5.5");},140);},3500);
 
-const map=L.map('map').setView([-11.6647,27.4794],13);
-const fondCarte=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
-const fondSat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}');
-fondCarte.addTo(map);
-function setFond(t){ if(t==='sat'){map.removeLayer(fondCarte);fondSat.addTo(map)}else{map.removeLayer(fondSat);fondCarte.addTo(map)} }
+function toggleActualites(){
+  var list=document.getElementById("actuList");
+  var arrow=document.getElementById("actuArrow");
+  if(!list||!arrow)return;
+  var ouvert=list.classList.toggle("open");
+  arrow.textContent=ouvert?"▲":"▼";
+  if(ouvert) afficherActualites();
+}
+function afficherActualites(){
+  var list=document.getElementById("actuList");
+  if(!list)return;
+  var recentes=maisons.slice().reverse().slice(0,8);
+  if(!recentes.length){list.innerHTML="<div style='font-size:12px;color:#666;padding:4px'>Aucune actualité pour le moment.</div>";return;}
+  list.innerHTML=recentes.map(function(m){
+    var bClass=m.type==="hotel"?"hotel":m.statut;
+    var bTxt=m.type==="hotel"?"Hôtel":(m.statut==="libre"?"Libre":m.statut==="occupe"?"Occupé":"Libération");
+    var fid=m._fid||m.id;
+    return "<div class='actu-item' onclick=\"ouvrirDepuisActu('"+fid+"')\"><div><b>"+(m.code||"")+" - "+m.titre+"</b><br><small style='color:#555'>"+m.ville+" • "+m.quartier+" • "+m.prix+"</small></div><span class='actu-badge "+bClass+"'>"+bTxt+"</span></div>";
+  }).join("");
+}
+function ouvrirDepuisActu(fid){
+  var m=null;for(var i=0;i<maisons.length;i++)if((maisons[i]._fid||maisons[i].id)==fid)m=maisons[i];
+  if(!m)return;
+  map.setView(positionFloue(m),15);
+  ouvrirMaison(fid);
+}
 
-function couleur(s){return s==='libre'?'green':s==='occupe'?'red':s==='liberation'?'gold':'blue'}
-function icone(m){return L.divIcon({className:'',html:`<div style="background:${couleur(m.statut)};width:24px;height:24px;border-radius:50%;border:3px solid #fff;text-align:center">${m.statut==='hotel'?'🏨':''}</div>`,iconSize:[24,24]})}
-
-let markers=[];
-function afficher(liste){
- markers.forEach(x=>map.removeLayer(x)); markers=[];
- liste.forEach(m=>{
-  if(!m.lat||!m.lng)return;
-  const mk=L.marker([m.lat,m.lng],{icon:icone(m)}).addTo(map);
-  mk.on('click',()=>ouvrirFiche(m)); markers.push(mk);
- });
- document.getElementById('actus').innerHTML = liste.slice(0,10).map(m=>`📰 <b>${m.titre||''}</b> - ${m.quartier||''}, ${m.ville||''} - ${m.prix||''}`).join('<br>') || 'Aucune actualité';
+map.on("click",function(e){if(!document.getElementById("modalAdmin").classList.contains("open"))return;var lat=Number(e.latlng.lat.toFixed(6)),lng=Number(e.latlng.lng.toFixed(6));document.getElementById("aLat").value=lat;document.getElementById("aLng").value=lng;if(tempMarker)map.removeLayer(tempMarker);tempMarker=L.marker([lat,lng]).addTo(map);});
+function icone(m){if(m.type==="hotel")return L.divIcon({className:"",html:"<div style='width:30px;height:30px;background:#007bff;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px'>🏨</div>",iconSize:[30,30],iconAnchor:[15,15]});var c=m.statut==="libre"?"#25D366":m.statut==="occupe"?"#dc3545":"#ffc107";return L.divIcon({className:"",html:"<div style='width:28px;height:28px;background:"+c+";border:3px solid #fff;border-radius:50%'></div>",iconSize:[28,28],iconAnchor:[14,14]});}
+function filtrerOK(m){if(filtreActuel==="tout")return true;if(filtreActuel==="maison")return m.type==="maison";if(filtreActuel==="hotel")return m.type==="hotel";return m.statut===filtreActuel;}
+function afficher(){markers.forEach(function(m){map.removeLayer(m);});cercles.forEach(function(c){map.removeLayer(c);});markers=[];cercles=[];maisons.filter(filtrerOK).forEach(function(m){var pos=positionFloue(m);var mk=L.marker(pos,{icon:icone(m)}).addTo(map);mk.on("click",function(ev){L.DomEvent.stopPropagation(ev);ouvrirMaison(m._fid||m.id);});markers.push(mk);var col=m.type==="hotel"?"#007bff":"#111";cercles.push(L.circle(pos,{radius:220,color:col,fillColor:col,fillOpacity:0.08,weight:1}).addTo(map));});afficherActualites();}
+function ouvrirMaison(fid){var m=null;for(var i=0;i<maisons.length;i++)if((maisons[i]._fid||maisons[i].id)==fid)m=maisons[i];if(!m)return;maisonOuverte=m;document.getElementById("mTitre").textContent=(m.type==="hotel"?"🏨 ":"🏠 ")+m.titre;document.getElementById("mBadge").innerHTML=m.type==="hotel"?"<span class='badge hotel'>💙 HÔTEL - DISPONIBLE</span>":"<span class='badge "+m.statut+"'>"+(m.statut==="libre"?"✅ LIBRE":m.statut==="occupe"?"🔴 OCCUPE":"🟡 EN LIBERATION")+"</span>";document.getElementById("mCode").textContent="CODE : "+(m.code||"");document.getElementById("mVille").textContent=m.ville+" - Quartier "+m.quartier+" (zone approximative)";document.getElementById("mPrix").textContent=m.prix+(m.type==="hotel"?" - par nuit":"");document.getElementById("mDetails").innerHTML="<div>🏠 <b>Type :</b> "+(m.type==="hotel"?"Hôtel":"Maison")+"</div><div>🛏️ <b>Chambres :</b> "+(m.chambres||"-")+"</div><div>🏠 <b>Pièces :</b> "+(m.pieces||"-")+"</div><div>💡 <b>Electricité :</b> "+(m.elec||"-")+"</div><div>💧 <b>Eau :</b> "+(m.eau||"-")+"</div><div>🚰 <b>Robinet :</b> "+(m.robinet||"-")+"</div><div>🚽 <b>Toilette :</b> "+(m.toilette||"-")+"</div><div>💰 <b>Prix :</b> "+m.prix+"</div>";document.getElementById("mDesc").textContent=m.desc;document.getElementById("mAgent").innerHTML=m.agent?("👤 <b>Agent :</b> "+m.agent):"👤 Equipe My Houseli";var btnLibres=document.getElementById("btnVoirLibres");if(m.type==="maison"&&m.statut==="occupe"){btnLibres.style.display="block";housiParle("Désolé, cette maison est occupée !","desole","rouge");}else if(m.type==="maison"&&m.statut==="libre"){btnLibres.style.display="none";housiParle("Super ! Celle-ci est verte et libre !","normal","vert");}else if(m.type==="maison"&&m.statut==="liberation"){btnLibres.style.display="none";housiParle("En jaune, elle est en libération !","malin","jaune");}else{btnLibres.style.display="none";housiParle("Hôtel bleu prêt pour une réservation !","cool","bleu");}var ph="";if(m.photos&&m.photos.length){for(var j=0;j<Math.min(5,m.photos.length);j++)ph+="<img src='"+m.photos[j]+"' onerror=\"this.src='"+(m.type==="hotel"?PHOTO_HOTEL:PHOTO_MAISON)+"'\">";}document.getElementById("mPhotos").innerHTML=ph||"Pas de photo";var com="Aucun commentaire";if(m.commentaires&&m.commentaires.length){com=m.commentaires.map(function(c){return "<div class='comment'><b>"+c.nom+"</b><br>"+c.msg+"</div>";}).join("");}document.getElementById("mCommentaires").innerHTML=com;var msg=m.type==="hotel"?"Bonjour, je veux réserver l'hôtel "+(m.code||"")+" - "+m.titre+" à "+m.quartier+" ("+m.ville+") - "+m.prix:"Bonjour, je veux visiter la maison "+(m.code||"")+" - "+m.titre+" à "+m.quartier+" ("+m.ville+") - "+m.prix;document.getElementById("mWhats").href="https://wa.me/"+MON_WHATSAPP+"?text="+encodeURIComponent(msg);document.getElementById("mWhats").textContent=m.type==="hotel"?"💬 Je veux réserver cet hôtel sur WhatsApp":"💬 Je veux visiter cette maison sur WhatsApp";document.getElementById("modalMaison").classList.add("open");}
+function voirMaisonsVertes(){fermer();var btn=document.querySelectorAll(".filtres button")[3];filtrer("libre",btn);}
+async function ajouterCommentaire(){if(!maisonOuverte)return;var nom=document.getElementById("nomCom").value.trim()||"Anonyme";var msg=document.getElementById("txtCom").value.trim();if(!msg)return alert("Ecris un commentaire");var nv=(maisonOuverte.commentaires||[]);nv.push({nom:nom,msg:msg});maisonOuverte.commentaires=nv;try{if(maisonOuverte._fid) await db.collection("maisons").doc(maisonOuverte._fid).update({commentaires:JSON.stringify(nv)});}catch(e){housiParle(pickReplique(REPLIQUES.erreur),"desole","rouge");}document.getElementById("txtCom").value="";ouvrirMaison(maisonOuverte._fid||maisonOuverte.id);}
+function rechercher(){
+  var q=document.getElementById("recherche").value.trim().toLowerCase();
+  if(!q){housiParle("Écris un quartier, une ville ou un code d'abord !","cherche","jaune");return;}
+  var trouve=maisons.find(function(m){return (m.titre+" "+m.quartier+" "+m.ville+" "+(m.code||"")).toLowerCase().indexOf(q)!==-1;});
+  if(trouve){map.setView(positionFloue(trouve),15);ouvrirMaison(trouve._fid||trouve.id);housiParle(pickReplique(REPLIQUES.rechercheOk),"surpris","vert");}
+  else{housiParle(pickReplique(REPLIQUES.rechercheVide),"desole","rouge");alert("Non trouvé");}
 }
-db.collection('maisons').orderBy('dateAjout','desc').onSnapshot(s=>{
- maisons=s.docs.map(d=>({id:d.id,...d.data()})); afficher(maisons);
-});
-function toggleActus(){const a=document.getElementById('actus');a.style.display=a.style.display==='block'?'none':'block'}
-function chercher(){
- const q=document.getElementById('search').value.toLowerCase(), v=document.getElementById('ville').value;
- afficher(maisons.filter(m=>m.ville===v && JSON.stringify(m).toLowerCase().includes(q)));
+function filtrer(f,btn){filtreActuel=f;document.querySelectorAll(".filtres button").forEach(function(b){b.classList.remove("active");});if(btn)btn.classList.add("active");afficher();if(f==="libre")housiParle(pickReplique(REPLIQUES.libre),"normal","vert");else if(f==="liberation")housiParle(pickReplique(REPLIQUES.liberation),"malin","jaune");else if(f==="hotel")housiParle(pickReplique(REPLIQUES.hotel),"cool","bleu");else if(f==="maison")housiParle(pickReplique(REPLIQUES.maison),"normal","vert");else housiParle(pickReplique(REPLIQUES.tout),"normal","");}
+function allerVille(lat,lng,z,btn,nomVille){map.setView([lat,lng],z);document.querySelectorAll(".villes button").forEach(function(b){b.classList.remove("active");});if(btn)btn.classList.add("active");housiParle("Cap sur "+nomVille+" !","cool","");}
+function fermer(){document.querySelectorAll(".modal").forEach(function(m){m.classList.remove("open");});if(tempMarker){map.removeLayer(tempMarker);tempMarker=null;}}
+function ouvrirProposer(){document.getElementById("modalProposer").classList.add("open");housiParle("Tu as un bon plan ? Envoie-le à l'admin !","normal","vert");}
+function demanderCodeAdmin(){
+  var user=auth.currentUser;
+  if(user && user.email===MON_EMAIL_PATRON){
+    document.getElementById("adminEmail").textContent="Connecté : "+user.email;
+    document.getElementById("modalAdmin").classList.add("open");afficherListeAdmin();housiParle("Mode patron activé !","cool","");
+    return;
+  }
+  if(user){ alert("Ce compte Google n'est pas patron : "+user.email); auth.signOut(); return; }
+  var provider=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).then(function(r){
+    if(r.user.email===MON_EMAIL_PATRON){
+      document.getElementById("adminEmail").textContent="Connecté : "+r.user.email;
+      document.getElementById("modalAdmin").classList.add("open");afficherListeAdmin();housiParle("Mode patron activé !","cool","");
+    } else { alert("Pas autorisé : "+r.user.email); auth.signOut(); }
+  }).catch(function(e){ housiParle(pickReplique(REPLIQUES.erreur),"desole","rouge"); alert("Erreur Google : "+e.message); });
 }
-function ouvrirFiche(m){
- const f=document.getElementById('fiche'); f.style.display='block';
- f.innerHTML=`<button class="red" onclick="document.getElementById('fiche').style.display='none'">✖ Fermer</button>
- <h2>${m.titre||''}</h2><p><b>${m.prix||''}</b> - ${m.quartier||''}, ${m.ville||''}</p>
- <p>Statut : ${m.statut} | Agent : ${m.agent||''} | Code : ${m.code||m.id}</p><p>${m.description||''}</p>
- ${(m.photos||[]).slice(0,5).map(p=>`<img class="photo" src="${p}">`).join('')}
- <h3>Commentaires</h3><div id="coms"></div>
- <input id="comNom" placeholder="Ton nom" style="width:100%;margin:5px 0">
- <textarea id="comTxt" placeholder="Ton commentaire" style="width:100%"></textarea>
- <button onclick="commenter('${m.id}')">Envoyer</button>`;
- db.collection('maisons').doc(m.id).collection('commentaires').orderBy('date','desc').onSnapshot(s=>{
-  document.getElementById('coms').innerHTML=s.docs.map(d=>`<p><b>${d.data().nom}</b> : ${d.data().texte}</p>`).join('');
- });
+function seDeconnecter(){ auth.signOut().then(function(){ alert("Déconnecté. La prochaine fois Google redemandera ton Gmail et ton mot de passe."); fermer(); }); }
+function envoyerProposition(){var nom=document.getElementById("pNom").value.trim(),titre=document.getElementById("pTitre").value.trim(),ville=document.getElementById("pVille").value,quartier=document.getElementById("pQuartier").value.trim();if(!nom||!titre||!quartier)return alert("Remplis nom, titre et quartier");var msg="NOUVELLE PROPOSITION Type:"+document.getElementById("pType").value+" Nom:"+nom+" Titre:"+titre+" Ville:"+ville+" Quartier:"+quartier+" Prix:"+document.getElementById("pPrix").value;window.open("https://wa.me/"+MON_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");fermer();alert("✅ Proposition prête sur WhatsApp !");}
+function genererCode(ville,type){if(type==="hotel"){var c=maisons.filter(function(m){return m.type==="hotel";}).length;return "HOT-"+String(c+1).padStart(3,"0");}var prefix=ville==="Likasi"?"LIK":ville==="Kolwezi"?"KOL":"LUB";var n=maisons.filter(function(m){return m.ville===ville&&m.type!=="hotel";}).length;return prefix+"-"+String(n+1).padStart(3,"0");}
+function prendrePositionGPS(){
+  if(!navigator.geolocation){housiParle(pickReplique(REPLIQUES.gpsErr),"desole","rouge");return alert("Pas de GPS");}
+  var box=document.getElementById("coordBox");box.style.display="block";box.textContent="⏳ Recherche...";
+  housiParle(pickReplique(REPLIQUES.gpsScan),"gps","bleu");
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var lat=Number(pos.coords.latitude.toFixed(6)),lng=Number(pos.coords.longitude.toFixed(6));
+    document.getElementById("aLat").value=lat;document.getElementById("aLng").value=lng;
+    box.textContent="✅ Position : "+lat+" , "+lng;
+    if(tempMarker)map.removeLayer(tempMarker);tempMarker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],16);
+    housiParle("Position verrouillée ! Tu peux publier.","cool","vert");
+  },function(){box.textContent="❌ Active le GPS";housiParle(pickReplique(REPLIQUES.gpsErr),"desole","rouge");});
 }
-function commenter(id){
- db.collection('maisons').doc(id).collection('commentaires').add({
-  nom:document.getElementById('comNom').value||'Client',
-  texte:document.getElementById('comTxt').value,
-  date:firebase.firestore.FieldValue.serverTimestamp()});
+var photosSlotsData=["","","","",""];
+function compresserImage(file,callback){var reader=new FileReader();reader.onload=function(e){var img=new Image();img.onload=function(){var maxW=700,scale=Math.min(1,maxW/img.width);var canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);var ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);callback(canvas.toDataURL("image/jpeg",0.65));};img.onerror=function(){callback(e.target.result);};img.src=e.target.result;};reader.readAsDataURL(file);}
+function choisirPhotoSlot(index,input){var file=input.files&&input.files[0];if(!file)return;var lbl=document.getElementById("aPhotoLabel"+index);if(lbl)lbl.textContent="⏳ Chargement photo "+index+"...";compresserImage(file,function(dataUrl){photosSlotsData[index-1]=dataUrl;var prev=document.getElementById("aPhotoPrev"+index);if(prev){prev.src=dataUrl;prev.style.display="block";}if(lbl)lbl.textContent="✅ Photo "+index+" : "+file.name;});}
+function reinitialiserSlotsPhotos(){photosSlotsData=["","","","",""];for(var i=1;i<=5;i++){var inp=document.getElementById("aPhotoFile"+i);var prev=document.getElementById("aPhotoPrev"+i);var lbl=document.getElementById("aPhotoLabel"+i);if(inp)inp.value="";if(prev){prev.src="";prev.style.display="none";}if(lbl)lbl.textContent="➕ Photo "+i+" (ouvrir stockage)";}}
+function escapeHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function afficherListeAdmin(){
+  var q=(document.getElementById("aSearch").value||"").trim().toLowerCase();
+  var box=document.getElementById("aListe");
+  if(!box) return;
+  var liste=maisons;
+  if(q) liste=maisons.filter(function(m){return (m.code+" "+m.titre+" "+m.quartier+" "+m.ville).toLowerCase().indexOf(q)!==-1;});
+  if(!liste.length){box.innerHTML="<div style='font-size:13px;color:#666;padding:8px'>Aucune maison pour : <b>"+q+"</b></div>";return;}
+  var html="<div style='font-size:12px;font-weight:bold;color:#666'>"+liste.length+" maison(s) trouvée(s) — clique ✏️ pour modifier, 🗑️ pour supprimer :</div>";
+  liste.slice(0,30).forEach(function(m){
+    var img=(m.photos&&m.photos[0])||PHOTO_MAISON;
+    var fid=m._fid||m.id;
+    html+="<div class='admin-item'><img src='"+img+"' onerror=\"this.src='"+PHOTO_MAISON+"'\"><div class='admin-item-info'><b>"+m.code+" - "+m.titre+"</b><small>"+m.ville+" - "+m.quartier+" - "+m.prix+" - "+m.statut+"</small></div><button class='btn-mini btn-edit' onclick=\"chargerPourModif('"+fid+"')\">✏️ Modifier</button><button class='btn-mini btn-del' onclick=\"supprimerMaison('"+fid+"')\">🗑️</button></div>";
+  });
+  box.innerHTML=html;
 }
-function parlerHousi(){
- const u=new SpeechSynthesisUtterance("Bonjour, je suis Housi. Point vert libre, point rouge occupé, point jaune en libération, point bleu hôtel. Bienvenue sur My Houseli.");
- u.lang='fr-FR'; speechSynthesis.speak(u);
+async function chargerPourModif(fid){
+  var m=null;for(var i=0;i<maisons.length;i++)if((maisons[i]._fid||maisons[i].id)==fid)m=maisons[i];
+  if(!m) return alert("Maison introuvable");
+  document.getElementById("aEditId").value=m._fid||"";
+  document.getElementById("aType").value=m.type;
+  document.getElementById("aTitre").value=m.titre;
+  document.getElementById("aVille").value=m.ville;
+  document.getElementById("aQuartier").value=m.quartier;
+  document.getElementById("aStatut").value=m.statut;
+  document.getElementById("aPrix").value=m.prix;
+  document.getElementById("aPieces").value=m.pieces;
+  document.getElementById("aChambres").value=m.chambres;
+  document.getElementById("aElec").value=m.elec;
+  document.getElementById("aEau").value=m.eau;
+  document.getElementById("aRobinet").value=m.robinet;
+  document.getElementById("aToilette").value=m.toilette;
+  document.getElementById("aLat").value=m.lat;
+  document.getElementById("aLng").value=m.lng;
+  document.getElementById("aAgent").value=m.agent||"";
+  document.getElementById("aDesc").value=m.desc||"";
+  document.getElementById("aProprioNom").value="";
+  document.getElementById("aProprioTel").value="";
+  document.getElementById("aAgentTel").value="";
+  document.getElementById("aNotesPrivees").value="";
+  if(auth.currentUser && auth.currentUser.email===MON_EMAIL_PATRON && m.code){
+    try{
+      var archDoc=await db.collection("archives_privees").doc(m.code).get();
+      if(archDoc.exists){
+        var ad=archDoc.data();
+        document.getElementById("aProprioNom").value=ad.proprioNom||"";
+        document.getElementById("aProprioTel").value=ad.proprioTel||"";
+        document.getElementById("aAgentTel").value=ad.agentTel||"";
+        document.getElementById("aNotesPrivees").value=ad.notesPrivees||"";
+      }
+    }catch(e){}
+  }
+  photosSlotsData=["","","","",""];
+  if(m.photos)for(var k=0;k<Math.min(5,m.photos.length);k++){photosSlotsData[k]=m.photos[k];var prev=document.getElementById("aPhotoPrev"+(k+1));var lbl=document.getElementById("aPhotoLabel"+(k+1));if(prev){prev.src=m.photos[k];prev.style.display="block";}if(lbl)lbl.textContent="✅ Photo "+(k+1)+" gardée (clique pour changer)";}
+  document.getElementById("modeEditBox").style.display="block";
+  document.getElementById("modeEditTitre").textContent=m.code+" - "+m.titre;
+  document.getElementById("aFormTitre").textContent="✏️ Modifier la maison";
+  document.getElementById("btnPublier").textContent="💾 Enregistrer les modifications";
+  document.getElementById("btnPublier").style.background="#ffc107";document.getElementById("btnPublier").style.color="#111";
+  document.getElementById("aTitre").scrollIntoView({behavior:"smooth",block:"center"});
+  housiParle("Tu modifies "+m.code+" ! Change ce que tu veux et enregistre.","malin","jaune");
 }
-function ouvrirAdmin(){document.getElementById('admin').style.display='block'}
-function fermerAdmin(){document.getElementById('admin').style.display='none'}
-function login(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
-auth.onAuthStateChanged(u=>{
- const ok=u && u.email===PATRON;
- document.getElementById('formBox').style.display=ok?'block':'none';
- document.getElementById('loginBox').style.display=ok?'none':'block';
- if(u&&!ok)alert("Accès refusé : seul le patron peut entrer.");
- if(ok)document.getElementById('qui').textContent="Connecté : "+u.email;
-});
-async function publier(){
- const code=document.getElementById('aCode').value.trim()||('MH'+Date.now());
- const maison={
-  code, titre:aTitre.value, ville:aVille.value, quartier:aQuartier.value, prix:aPrix.value,
-  statut:aStatut.value, agent:aAgent.value, lat:parseFloat(aLat.value), lng:parseFloat(aLng.value),
-  description:aDesc.value,
-  photos:aPhotos.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,5),
-  dateAjout:firebase.firestore.FieldValue.serverTimestamp()
- };
- await db.collection('maisons').doc(code).set(maison,{merge:true});
- // 🔒 Archive privée, jamais affichée aux clients
- await db.collection('archives_privees').doc(code).set({
-  code, titre:maison.titre, ville:maison.ville, quartier:maison.quartier, prix:maison.prix,
-  agent:maison.agent,
-  proprioNom:aProprioNom.value, proprioTel:aProprioTel.value,
-  agentTel:aAgentTel.value, notesPrivees:aNotesPrivees.value,
-  dateEnregistrement:firebase.firestore.FieldValue.serverTimestamp()
- },{merge:true});
- alert("Maison publiée + archive privée enregistrée ✅");
+function annulerModif(){
+  document.getElementById("aEditId").value="";
+  document.getElementById("aTitre").value="";document.getElementById("aQuartier").value="";document.getElementById("aPrix").value="";document.getElementById("aPieces").value="";document.getElementById("aChambres").value="";document.getElementById("aAgent").value="";document.getElementById("aDesc").value="";document.getElementById("aLat").value="";document.getElementById("aLng").value="";
+  document.getElementById("aProprioNom").value="";document.getElementById("aProprioTel").value="";document.getElementById("aAgentTel").value="";document.getElementById("aNotesPrivees").value="";
+  reinitialiserSlotsPhotos();
+  document.getElementById("modeEditBox").style.display="none";
+  document.getElementById("aFormTitre").textContent="➕ Ajouter une nouvelle maison";
+  document.getElementById("btnPublier").textContent="✅ Publier pour tout le monde";
+  document.getElementById("btnPublier").style.background="#25D366";document.getElementById("btnPublier").style.color="#fff";
 }
-async function imprimerArchive(){
- const s=await db.collection('archives_privees').get();
- const lignes=s.docs.map(d=>{const a=d.data();const date=a.dateEnregistrement?.toDate?a.dateEnregistrement.toDate().toLocaleDateString('fr-FR'):'';
-  return `<tr><td>${a.code||''}</td><td>${a.titre||''}</td><td>${a.ville||''} / ${a.quartier||''}</td><td>${a.proprioNom||''}</td><td>${a.proprioTel||''}</td><td>${a.agent||''}</td><td>${a.agentTel||''}</td><td>${date}</td></tr>`}).join('');
- const w=window.open('','_blank');
- w.document.write(`<html><head><title>Archive Privée My Houseli</title><style>body{font-family:Arial}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #000;padding:6px}</style></head>
- <body><h1>MY HOUSELI - Archive Privée</h1><p>Date : ${new Date().toLocaleDateString('fr-FR')}</p>
- <table><tr><th>Code</th><th>Maison</th><th>Ville / Quartier</th><th>Propriétaire</th><th>Tél. Propriétaire</th><th>Commissionnaire</th><th>Tél. Commissionnaire</th><th>Date d'ajout</th></tr>${lignes}</table>
- <br><br><p>Signature du patron : ______________________</p></body></html>`);
- w.document.close(); w.focus(); w.print();
+async function supprimerMaison(fid){
+  if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){ alert("Connecte-toi d'abord avec ton Gmail patron."); return; }
+  var m=null;for(var i=0;i<maisons.length;i++)if((maisons[i]._fid||maisons[i].id)==fid)m=maisons[i];
+  if(!m) return;
+  if(!confirm("Supprimer pour tout le monde ?\n\n"+m.code+" - "+m.titre+"\n"+m.ville+" - "+m.quartier)) return;
+  try{await db.collection("maisons").doc(fid).delete();}catch(e){housiParle(pickReplique(REPLIQUES.erreur),"desole","rouge");alert("Erreur : "+e.message);return;}
+  maisons=maisons.filter(function(x){return (x._fid||x.id)!=fid;});
+  if(maisonOuverte&&((maisonOuverte._fid||maisonOuverte.id)==fid)) maisonOuverte=null;
+  afficher();afficherListeAdmin();
+  alert("✅ Supprimée pour tout le monde !");
+  housiParle("Maison supprimée ! Tu es le patron.","cool","bleu");
 }
+async function sauvegarderArchivePrivee(code, titre, ville, quartier, prix, agent){
+  var archiveData={
+    code:code||"",
+    titre:titre||"",
+    ville:ville||"",
+    quartier:quartier||"",
+    prix:prix||"",
+    agent:agent||"",
+    proprioNom:document.getElementById("aProprioNom").value.trim(),
+    proprioTel:document.getElementById("aProprioTel").value.trim(),
+    agentTel:document.getElementById("aAgentTel").value.trim(),
+    notesPrivees:document.getElementById("aNotesPrivees").value.trim(),
+    dateEnregistrement:new Date().toLocaleDateString("fr-FR")+" "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})
+  };
+  await db.collection("archives_privees").doc(code).set(archiveData,{merge:true});
+}
+async function sauvegarderMaison(){
+  if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){ alert("Connecte-toi d'abord avec ton Gmail patron."); return; }
+  var titre=document.getElementById("aTitre").value.trim(),ville=document.getElementById("aVille").value,type=document.getElementById("aType").value;
+  var quartier=document.getElementById("aQuartier").value.trim()||"Quartier";
+  var prix=document.getElementById("aPrix").value.trim()||"Prix a discuter";
+  var agent=document.getElementById("aAgent").value.trim()||"";
+  var lat=parseFloat(document.getElementById("aLat").value),lng=parseFloat(document.getElementById("aLng").value);
+  if(!titre||isNaN(lat)||isNaN(lng))return alert("Clique d'abord sur GPS ou sur la carte.");
+  var editId=document.getElementById("aEditId").value;
+  var photos=photosSlotsData.filter(Boolean).slice(0,5);
+  if(editId){
+    var m=null;for(var i=0;i<maisons.length;i++)if((maisons[i]._fid||maisons[i].id)==editId)m=maisons[i];
+    var codeExistant=m?m.code:genererCode(ville,type);
+    var data={type:type,code:codeExistant,titre:titre,ville:ville,quartier:quartier,lat:lat,lng:lng,statut:document.getElementById("aStatut").value,prix:prix,desc:document.getElementById("aDesc").value.trim()||"Pas de description",agent:agent,pieces:String(document.getElementById("aPieces").value||"-"),chambres:String(document.getElementById("aChambres").value||"-"),elec:document.getElementById("aElec").value,eau:document.getElementById("aEau").value,robinet:document.getElementById("aRobinet").value,toilette:document.getElementById("aToilette").value,photos:JSON.stringify(photos.length?photos:[type==="hotel"?PHOTO_HOTEL:PHOTO_MAISON]),commentaires:JSON.stringify(m?m.commentaires||[]:[])};
+    document.getElementById("sync").innerText="⏳ Modification...";
+    try{
+      await db.collection("maisons").doc(editId).set(data);
+      await sauvegarderArchivePrivee(codeExistant, titre, ville, quartier, prix, agent);
+    }catch(e){housiParle(pickReplique(REPLIQUES.erreur),"desole","rouge");alert("Erreur : "+e.message);return;}
+    if(m){for(var k in data){if(k!=="photos"&&k!=="commentaires")m[k]=data[k];}m.photos=photos.length?photos:[type==="hotel"?PHOTO_HOTEL:PHOTO_MAISON];}
+    document.getElementById("sync").innerText="✅ Modifié + archivé !";
+    annulerModif();afficher();afficherListeAdmin();fermer();alert("✅ Modifié pour tout le monde + Archive privée mise à jour !");
+    return;
+  }
+  var nouveauCode=genererCode(ville,type);
+  var nouvelle={id:Date.now(),type:type,code:nouveauCode,titre:titre,ville:ville,quartier:quartier,lat:lat,lng:lng,statut:document.getElementById("aStatut").value,prix:prix,desc:document.getElementById("aDesc").value.trim()||"Pas de description",agent:agent,pieces:String(document.getElementById("aPieces").value||"-"),chambres:String(document.getElementById("aChambres").value||"-"),elec:document.getElementById("aElec").value,eau:document.getElementById("aEau").value,robinet:document.getElementById("aRobinet").value,toilette:document.getElementById("aToilette").value,photos:photos.length?photos:[type==="hotel"?PHOTO_HOTEL:PHOTO_MAISON],commentaires:[]};
+  document.getElementById("sync").innerText="⏳ Publication Firebase...";
+  try{
+    var docRef=await db.collection("maisons").add({type:nouvelle.type,code:nouvelle.code,titre:nouvelle.titre,ville:nouvelle.ville,quartier:nouvelle.quartier,lat:nouvelle.lat,lng:nouvelle.lng,statut:nouvelle.statut,prix:nouvelle.prix,desc:nouvelle.desc,agent:nouvelle.agent,pieces:nouvelle.pieces,chambres:nouvelle.chambres,elec:nouvelle.elec,eau:nouvelle.eau,robinet:nouvelle.robinet,toilette:nouvelle.toilette,photos:JSON.stringify(nouvelle.photos),commentaires:JSON.stringify([])});
+    await sauvegarderArchivePrivee(nouvelle.code, nouvelle.titre, nouvelle.ville, nouvelle.quartier, nouvelle.prix, nouvelle.agent);
+    nouvelle._fid=docRef.id;maisons.push(nouvelle);document.getElementById("sync").innerText="✅ Publié + archivé !";
+  }catch(e){housiParle(pickReplique(REPLIQUES.erreur),"desole","rouge");alert("Erreur Firebase (photo trop lourde ?) - Essaie 1-2 photos : "+e.message);return;}
+  annulerModif();afficher();afficherListeAdmin();fermer();map.setView(positionFloue(nouvelle),15);ouvrirMaison(nouvelle._fid);
+}
+async function imprimerArchivePrivee(){
+  if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){
+    alert("Connecte-toi d'abord avec ton Gmail patron.");
+    return;
+  }
+  document.getElementById("sync").innerText="⏳ Chargement archive privée...";
+  try{
+    var snap=await db.collection("archives_privees").get();
+    var lignes="";
+    if(snap.empty){
+      lignes="<tr><td colspan='8' style='text-align:center;padding:14px;color:#555'>Aucune archive privée enregistrée pour le moment.</td></tr>";
+    } else {
+      var rows=[];
+      snap.forEach(function(doc){ rows.push(doc.data()); });
+      rows.sort(function(a,b){ return String(a.code||"").localeCompare(String(b.code||"")); });
+      rows.forEach(function(d){
+        lignes+="<tr>"
+          +"<td>"+escapeHtml(d.code)+"</td>"
+          +"<td>"+escapeHtml(d.titre)+"</td>"
+          +"<td>"+escapeHtml((d.ville||"")+" / "+(d.quartier||""))+"</td>"
+          +"<td>"+escapeHtml(d.proprioNom||"-")+"</td>"
+          +"<td>"+escapeHtml(d.proprioTel||"-")+"</td>"
+          +"<td>"+escapeHtml(d.agent||"-")+"</td>"
+          +"<td>"+escapeHtml(d.agentTel||"-")+"</td>"
+          +"<td>"+escapeHtml(d.dateEnregistrement||"-")+"</td>"
+          +"</tr>";
+      });
+    }
+    var dateJour=new Date().toLocaleDateString("fr-FR",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+    var win=window.open("","_blank");
+    if(!win){ alert("Autorise les pop-ups pour ouvrir la page d'impression."); return; }
+    win.document.write("<!DOCTYPE html><html lang='fr'><head><meta charset='UTF-8'><title>MY HOUSELI - Archive Privée</title>"
+      +"<style>"
+      +"body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111;padding:30px;max-width:1100px;margin:auto}"
+      +"h1{font-size:22px;letter-spacing:0.5px;border-bottom:2px solid #0A1A4A;padding-bottom:8px;margin-bottom:6px;color:#0A1A4A}"
+      +".meta{font-size:13px;color:#444;margin-bottom:20px;display:flex;justify-content:space-between}"
+      +"table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}"
+      +"th,td{border:1px solid #333;padding:8px 7px;text-align:left;vertical-align:top}"
+      +"th{background:#f0f2f8;color:#0A1A4A;font-weight:bold}"
+      +".sign{margin-top:45px;font-size:14px;font-weight:bold}"
+      +".no-print{margin-bottom:18px}"
+      +"@media print{.no-print{display:none}body{padding:10px}}"
+      +"</style></head><body>"
+      +"<div class='no-print'><button onclick='window.print()' style='padding:10px 18px;background:#0A1A4A;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer'>🖨️ Imprimer / Enregistrer en PDF</button></div>"
+      +"<h1>MY HOUSELI - Archive Privée</h1>"
+      +"<div class='meta'><span>Document confidentiel réservé à la direction</span><span>Date du jour : <b>"+escapeHtml(dateJour)+"</b></span></div>"
+      +"<table><thead><tr>"
+      +"<th>Code</th><th>Maison</th><th>Ville / Quartier</th><th>Propriétaire</th><th>Tél. Propriétaire</th><th>Commissionnaire</th><th>Tél. Commissionnaire</th><th>Date d'ajout</th>"
+      +"</tr></thead><tbody>"+lignes+"</tbody></table>"
+      +"<div class='sign'>Signature du patron : ____________________________</div>"
+      +"</body></html>");
+    win.document.close();
+    document.getElementById("sync").innerText="✅ Archive prête à imprimer";
+  }catch(e){
+    document.getElementById("sync").innerText="⚠️ Erreur archive";
+    housiParle(pickReplique(REPLIQUES.erreur),"desole","rouge");
+    alert("Erreur lors du chargement de l'archive privée : "+e.message);
+  }
+}
+async function reinitialiserDonnees(){if(!auth.currentUser || auth.currentUser.email!==MON_EMAIL_PATRON){ alert("Connecte-toi d'abord avec ton Gmail patron."); return; }if(!confirm("Reinitialiser ? Cela efface tout dans Firebase."))return;try{var snap=await db.collection("maisons").get();for(var i=0;i<snap.docs.length;i++){await snap.docs[i].ref.delete();}for(var j=0;j<maisonsDefaut.length;j++){var m=maisonsDefaut[j];await db.collection("maisons").add({type:m.type,code:m.code,titre:m.titre,ville:m.ville,quartier:m.quartier,lat:m.lat,lng:m.lng,statut:m.statut,prix:m.prix,desc:m.desc,agent:m.agent,pieces:String(m.pieces),chambres:String(m.chambres),elec:m.elec,eau:m.eau,robinet:m.robinet,toilette:m.toilette,photos:JSON.stringify(m.photos),commentaires:JSON.stringify([])});}}catch(e){housiParle(pickReplique(REPLIQUES.erreur),"desole","rouge");alert(e.message);}await chargerDepuisFirebase();fermer();}
+function localiserMoi(){
+  housiParle(pickReplique(REPLIQUES.gpsScan),"gps","bleu");
+  if(!navigator.geolocation){housiParle("Ton appareil n'a pas de GPS !","desole","rouge");return alert("Pas de GPS");}
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var lat=pos.coords.latitude,lng=pos.coords.longitude;
+    if(monMarker)map.removeLayer(monMarker);monMarker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],14);
+    var proche=maisons[0],distMin=Infinity;
+    maisons.forEach(function(m){var d=Math.hypot(m.lat-lat,m.lng-lng);if(d<distMin){distMin=d;proche=m;}});
+    housiParle(pickReplique(REPLIQUES.gpsOk),"cool","vert");
+    alert("Le plus proche : "+proche.titre+" - "+proche.prix+" - "+(distMin*111).toFixed(1)+" km");
+    ouvrirMaison(proche._fid||proche.id);
+  },function(){housiParle(pickReplique(REPLIQUES.gpsErr),"desole","rouge");alert("Active le GPS");});
+}
+async function chargerDepuisFirebase(){document.getElementById("sync").innerText="⏳ Chargement Firebase...";try{var snap=await db.collection("maisons").get();if(snap.empty){for(var j=0;j<maisonsDefaut.length;j++){var m=maisonsDefaut[j];await db.collection("maisons").add({type:m.type,code:m.code,titre:m.titre,ville:m.ville,quartier:m.quartier,lat:m.lat,lng:m.lng,statut:m.statut,prix:m.prix,desc:m.desc,agent:m.agent,pieces:String(m.pieces),chambres:String(m.chambres),elec:m.elec,eau:m.eau,robinet:m.robinet,toilette:m.toilette,photos:JSON.stringify(m.photos),commentaires:JSON.stringify([])});}snap=await db.collection("maisons").get();}var liste=[];snap.forEach(function(doc){var d=doc.data();if(d.titre==="test")return;var photos=[];try{photos=JSON.parse(d.photos||"[]");}catch(e){photos=[];}if(photos.length===0&&typeof d.photos==="string"&&d.photos.indexOf("http")!==-1)photos=[d.photos];var coms=[];try{coms=JSON.parse(d.commentaires||"[]");}catch(e){coms=[];}liste.push({_fid:doc.id,id:doc.id,type:d.type,code:d.code,titre:d.titre,ville:d.ville,quartier:d.quartier,lat:Number(d.lat),lng:Number(d.lng),statut:d.statut,prix:d.prix,desc:d.desc,agent:d.agent,pieces:d.pieces,chambres:d.chambres,elec:d.elec,eau:d.eau,robinet:d.robinet,toilette:d.toilette,photos:photos.length?photos:[PHOTO_MAISON],commentaires:coms});});if(liste.length)maisons=liste;document.getElementById("sync").innerText="✅ Connecté Firebase - "+maisons.length+" maisons";}catch(e){document.getElementById("sync").innerText="⚠️ Hors ligne - maisons locales";}afficher();afficherListeAdmin();setTimeout(function(){map.invalidateSize();},300);}
+chargerDepuisFirebase();
 </script>
 </body>
 </html>
